@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 
 /**
  * MEA BOKO Digital Agreement — reusable React form module.
@@ -49,14 +49,29 @@ const initialForm = {
   additionalTerms: "",
 };
 
-export default function DigitalAgreement() {
+
+function SignaturePad({ label, value, onChange }) {
+  const canvasRef = useRef(null);
+  const drawing = useRef(false);
+  const point = (event) => { const canvas = canvasRef.current; const rect = canvas.getBoundingClientRect(); return { x:(event.clientX-rect.left)*canvas.width/rect.width, y:(event.clientY-rect.top)*canvas.height/rect.height }; };
+  const start = (event) => { const canvas=canvasRef.current; const ctx=canvas.getContext("2d"); drawing.current=true; canvas.setPointerCapture?.(event.pointerId); const p=point(event); ctx.beginPath(); ctx.moveTo(p.x,p.y); event.preventDefault(); };
+  const move = (event) => { if(!drawing.current)return; const ctx=canvasRef.current.getContext("2d"); const p=point(event); ctx.lineWidth=2.5; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.strokeStyle="#14233b"; ctx.lineTo(p.x,p.y); ctx.stroke(); event.preventDefault(); };
+  const finish = () => { if(!drawing.current)return; drawing.current=false; onChange(canvasRef.current.toDataURL("image/png")); };
+  const clear = () => { const canvas=canvasRef.current; canvas.getContext("2d").clearRect(0,0,canvas.width,canvas.height); onChange(""); };
+  return <div className="mb-field" style={{marginTop:12}}>
+    <span>{label} — draw with finger, stylus or mouse</span>
+    <canvas ref={canvasRef} width={700} height={180} onPointerDown={start} onPointerMove={move} onPointerUp={finish} onPointerLeave={finish} onPointerCancel={finish} style={{width:"100%",height:110,border:"1px solid #cbd5e1",borderRadius:8,background:"#fff",touchAction:"none"}} />
+    <div className="mb-actions"><button className="mb-btn secondary" type="button" onClick={clear}>Clear signature</button><span style={{fontSize:12,alignSelf:"center"}}>{value ? "Handwritten signature captured on this device" : "No handwritten signature captured"}</span></div>
+  </div>;
+}
+\nexport default function DigitalAgreement() {
   const [form, setForm] = useState(initialForm);
   const [acceptedA, setAcceptedA] = useState(false);
   const [acceptedB, setAcceptedB] = useState(false);
   const [acceptedC, setAcceptedC] = useState(false);
   const [signatureA, setSignatureA] = useState("");
   const [signatureB, setSignatureB] = useState("");
-  const [signatureC, setSignatureC] = useState("");
+  const [signatureC, setSignatureC] = useState("");\n  const [drawnA, setDrawnA] = useState("");\n  const [drawnB, setDrawnB] = useState("");\n  const [drawnC, setDrawnC] = useState("");
   const [witness, setWitness] = useState("");
   const [stage, setStage] = useState("edit");
 
@@ -77,7 +92,7 @@ export default function DigitalAgreement() {
       signatureA.trim() &&
       signatureB.trim() &&
       signatureC.trim(),
-    [form, acceptedA, acceptedB, acceptedC, signatureA, signatureB, signatureC]
+    [form, acceptedA, acceptedB, acceptedC, signatureA, signatureB, signatureC, drawnA, drawnB, drawnC]
   );
 
   const field = (label, key, placeholder = "", type = "text") => (
@@ -173,7 +188,7 @@ export default function DigitalAgreement() {
         <p>Prepare, review and sign business agreements in one place.</p>
       </header>
       <div className="mb-note">
-        Draft tool only: this version does not verify identity, securely store signatures,
+        Draft tool only: electronic signatures may be typed or drawn on this device. This version does not verify identity, securely store signatures,
         or certify legal enforceability. Have the agreement reviewed under applicable
         Ethiopian law and connect a secure signing/audit service before production use.
       </div>
@@ -250,13 +265,13 @@ export default function DigitalAgreement() {
         <p>Each party should read the complete agreement before entering their name as a signature.</p>
         <label className="mb-check"><input type="checkbox" checked={acceptedA} onChange={(e) => setAcceptedA(e.target.checked)} />
           First party confirms they reviewed and agree to the terms shown in this draft.</label>
-        <input aria-label="First party typed signature" value={signatureA} onChange={(e) => setSignatureA(e.target.value)} placeholder="Type full legal name" />
+        <input aria-label="First party typed signature" value={signatureA} onChange={(e) => setSignatureA(e.target.value)} placeholder="Type full legal name (or draw below)" />\n        <SignaturePad label="Seller electronic signature" value={drawnA} onChange={setDrawnA} />
         <label className="mb-check"><input type="checkbox" checked={acceptedB} onChange={(e) => setAcceptedB(e.target.checked)} />
           Second party confirms they reviewed and agree to the terms shown in this draft.</label>
-        <input aria-label="Second party typed signature" value={signatureB} onChange={(e) => setSignatureB(e.target.value)} placeholder="Buyer / renter: type full legal name" />
+        <input aria-label="Second party typed signature" value={signatureB} onChange={(e) => setSignatureB(e.target.value)} placeholder="Buyer / renter: type full legal name (or draw below)" />\n        <SignaturePad label="Buyer electronic signature" value={drawnB} onChange={setDrawnB} />
         <label className="mb-check"><input type="checkbox" checked={acceptedC} onChange={(e) => setAcceptedC(e.target.checked)} />
           Third party agent / broker confirms they reviewed and agree to the terms, including the commission terms.</label>
-        <input aria-label="Third party agent typed signature" value={signatureC} onChange={(e) => setSignatureC(e.target.value)} placeholder="Agent / broker: type full legal name" />
+        <input aria-label="Third party agent typed signature" value={signatureC} onChange={(e) => setSignatureC(e.target.value)} placeholder="Agent / broker: type full legal name (or draw below)" />\n        <SignaturePad label="Agent / broker electronic signature" value={drawnC} onChange={setDrawnC} />
         <input aria-label="Witness name" value={witness} onChange={(e) => setWitness(e.target.value)} placeholder="Witness full name" />
         <div className="mb-actions" style={{marginTop:16}}>
           <button className="mb-btn secondary" type="button" onClick={() => setStage("preview")}>Review agreement</button>
