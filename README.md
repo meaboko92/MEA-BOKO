@@ -9,6 +9,15 @@ React + Vite starter for the MEA BOKO modular platform.
 - `npm run dev`
 - `npm run build`
 
+## Cloudflare Pages deployment
+Connect this repository (`meaboko92/MEA-BOKO`) to Cloudflare Pages using Git integration:
+- Production branch: `main`
+- Build command: `npm run build`
+- Build output directory: `dist`
+- Root directory: `/`
+
+The Vite config uses `/` for Cloudflare Pages and retains `/MEA-BOKO/` when building in GitHub Actions for GitHub Pages. Once Git integration is connected, pushes to `main` trigger deployments automatically.
+
 ## Architecture guardrails
 - MEA BOKO SUPER AI is the planned central intelligence layer.
 - Specialist services are modules within one platform.
