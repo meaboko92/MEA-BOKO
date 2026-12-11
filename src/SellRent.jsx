@@ -1,58 +1,129 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { hasSupabaseConfig, supabase } from "./lib/supabase";
 import "./sell-rent.css";
 
-const categories = ["All", "Property", "Vehicles", "Heavy machinery", "Transport", "Household", "Business"];
-const seed = [
-  { id: "demo-1", title: "Modern 3-bedroom house", category: "Property", mode: "Rent", price: 45000, unit: "month", city: "Addis Ababa", description: "Bright family home with parking and secure access.", phone: "", image: "home" },
-  { id: "demo-2", title: "Toyota pickup — 2022", category: "Vehicles", mode: "Sale", price: 2850000, unit: "", city: "Adama", description: "Well-maintained pickup. Contact owner for details.", phone: "", image: "car" },
-  { id: "demo-3", title: "Wheel loader", category: "Heavy machinery", mode: "Lease", price: 12000, unit: "day", city: "Hawassa", description: "Equipment leasing inquiry. Availability to be confirmed.", phone: "", image: "machine" },
-  { id: "demo-4", title: "Commercial shop space", category: "Business", mode: "Rent", price: 32000, unit: "month", city: "Bishoftu", description: "Street-facing commercial space.", phone: "", image: "shop" }
+const categories = ["All", "Property", "Vehicles", "Heavy machinery", "Transport", "Household", "Business", "Services"];
+const samples = [
+  { id: "demo-1", title: "Modern 3-bedroom house", category: "Property", offer_type: "Rent", price_etb: 45000, price_period: "month", city: "Addis Ababa", description: "Sample preview listing. Not a live offer.", contact_phone: "" },
+  { id: "demo-2", title: "Toyota pickup — 2022", category: "Vehicles", offer_type: "Sale", price_etb: 2850000, price_period: "one-time", city: "Adama", description: "Sample preview listing. Not a live offer.", contact_phone: "" },
+  { id: "demo-3", title: "Wheel loader", category: "Heavy machinery", offer_type: "Lease", price_etb: 12000, price_period: "day", city: "Hawassa", description: "Sample preview listing. Not a live offer.", contact_phone: "" },
+  { id: "demo-4", title: "Commercial shop space", category: "Business", offer_type: "Rent", price_etb: 32000, price_period: "month", city: "Bishoftu", description: "Sample preview listing. Not a live offer.", contact_phone: "" }
 ];
 const money = n => new Intl.NumberFormat("en-ET", { maximumFractionDigits: 0 }).format(Number(n) || 0);
+const emptyForm = { title: "", category: "Property", offer_type: "Sale", price_etb: "", price_period: "one-time", city: "Addis Ababa", description: "", contact_phone: "" };
 
 export default function SellRent({ onBack }) {
-  const [listings, setListings] = useState(() => {
-    try { return JSON.parse(localStorage.getItem("mea-sell-rent-listings") || "null") || seed; }
-    catch { return seed; }
-  });
+  const [listings, setListings] = useState(hasSupabaseConfig ? [] : samples);
+  const [session, setSession] = useState(null);
   const [category, setCategory] = useState("All");
   const [mode, setMode] = useState("All");
   const [query, setQuery] = useState("");
   const [showForm, setShowForm] = useState(false);
-  const [notice, setNotice] = useState("");
-  const [form, setForm] = useState({ title: "", category: "Property", mode: "Sale", price: "", unit: "", city: "Addis Ababa", description: "", phone: "" });
+  const [showAuth, setShowAuth] = useState(false);
+  const [authMode, setAuthMode] = useState("signin");
+  const [authEmail, setAuthEmail] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [form, setForm] = useState(emptyForm);
+  const [notice, setNotice] = useState(hasSupabaseConfig ? "Connecting to MEA BOKO marketplace…" : "Preview mode: connect the MEA BOKO Super App Supabase project to publish live listings.");
+  const [busy, setBusy] = useState(false);
+
+  async function loadListings() {
+    if (!supabase) return;
+    const { data, error } = await supabase.from("sell_rent_listings")
+      .select("id,title,category,offer_type,price_etb,price_period,city,description,contact_phone,status,created_at")
+      .order("created_at", { ascending: false });
+    if (error) setNotice("Marketplace database is not ready yet. Apply the Sell & Rent migration in the MEA BOKO Super App Supabase project.");
+    else {
+      setListings((data || []).filter(x => x.status === "published" || x.seller_id === session?.user?.id));
+      setNotice((data || []).length ? "" : "No published listings yet. Be the first to post an item.");
+    }
+  }
+
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
+    return () => listener.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => { if (supabase) loadListings(); }, [session?.user?.id]);
+
   const filtered = useMemo(() => listings.filter(item =>
     (category === "All" || item.category === category) &&
-    (mode === "All" || item.mode === mode) &&
+    (mode === "All" || item.offer_type === mode) &&
     (item.title + " " + item.city + " " + item.description).toLowerCase().includes(query.toLowerCase())
   ), [listings, category, mode, query]);
 
-  function saveListing(e) {
+  async function saveListing(e) {
     e.preventDefault();
-    if (!form.title.trim() || !form.price || !form.city.trim()) return;
-    const next = [{ ...form, id: "local-" + Date.now(), price: Number(form.price), image: "new" }, ...listings];
-    setListings(next);
-    try { localStorage.setItem("mea-sell-rent-listings", JSON.stringify(next)); } catch {}
-    setShowForm(false);
-    setForm({ title: "", category: "Property", mode: "Sale", price: "", unit: "", city: "Addis Ababa", description: "", phone: "" });
-    setNotice("Listing saved on this device. Connect the MEA BOKO database to publish it to all users.");
+    if (!supabase) {
+      const next = [{ ...form, id: "local-" + Date.now(), price_etb: Number(form.price_etb), status: "preview" }, ...listings];
+      setListings(next);
+      try { localStorage.setItem("mea-sell-rent-listings", JSON.stringify(next)); } catch {}
+      setShowForm(false);
+      setNotice("Saved as a local preview only. Add the Super App Supabase settings to publish across devices.");
+      setForm(emptyForm);
+      return;
+    }
+    if (!session) { setNotice("Sign in to post a listing. Your listing details are kept in this form."); setShowAuth(true); return; }
+    setBusy(true);
+    const { error } = await supabase.from("sell_rent_listings").insert({
+      seller_id: session.user.id, title: form.title.trim(), category: form.category,
+      offer_type: form.offer_type, price_etb: Number(form.price_etb),
+      price_period: form.price_period, city: form.city.trim(),
+      description: form.description.trim(), contact_phone: form.contact_phone.trim() || null,
+      status: "pending"
+    });
+    setBusy(false);
+    if (error) setNotice("Could not submit listing: " + error.message);
+    else { setShowForm(false); setForm(emptyForm); setNotice("Listing submitted for admin review. It will appear publicly after approval."); loadListings(); }
   }
-  function askAbout(item) {
-    const text = "Hello, I am interested in: " + item.title + " (" + item.mode + ") in " + item.city + ". Please share availability and details.";
-    if (item.phone) window.open("https://wa.me/" + item.phone.replace(/[^0-9]/g, "") + "?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
-    else { navigator.clipboard?.writeText(text); setNotice("Inquiry message copied. Seller contact details have not been configured for this listing."); }
+
+  async function signIn(e) {
+    e.preventDefault();
+    if (!supabase) return;
+    setBusy(true);
+    const result = authMode === "signup"
+      ? await supabase.auth.signUp({ email: authEmail, password: authPassword })
+      : await supabase.auth.signInWithPassword({ email: authEmail, password: authPassword });
+    setBusy(false);
+    if (result.error) setNotice(result.error.message);
+    else {
+      setNotice(authMode === "signup" ? "Account created. Check your email if confirmation is required, then sign in." : "Signed in successfully.");
+      if (authMode === "signin") setShowAuth(false);
+    }
+  }
+
+  async function googleSignIn() {
+    if (!supabase) return;
+    const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.href } });
+    if (error) setNotice(error.message);
+  }
+
+  async function askAbout(item) {
+    const message = "Hello, I am interested in " + item.title + " (" + item.offer_type + ") in " + item.city + ". Please share availability and details.";
+    if (item.contact_phone) {
+      window.open("https://wa.me/" + item.contact_phone.replace(/[^0-9]/g, "") + "?text=" + encodeURIComponent(message), "_blank", "noopener,noreferrer");
+      return;
+    }
+    if (!supabase || String(item.id).startsWith("demo-")) { setNotice("This preview listing has no seller contact configured."); return; }
+    if (!session) { setNotice("Sign in to send a private inquiry to this seller."); setShowAuth(true); return; }
+    const { error } = await supabase.from("sell_rent_inquiries").insert({ listing_id: item.id, buyer_id: session.user.id, message });
+    setNotice(error ? "Inquiry could not be sent: " + error.message : "Your inquiry has been sent to the seller.");
   }
 
   return <div className="sr-app">
-    <header className="sr-top"><button className="sr-back" onClick={onBack}>← MEA BOKO</button><div className="sr-logo">MEA BOKO <span>SELL & RENT</span></div><button className="sr-post" onClick={() => setShowForm(true)}>＋ Post listing</button></header>
+    <header className="sr-top"><button className="sr-back" onClick={onBack}>← MEA BOKO</button><div className="sr-logo">MEA BOKO <span>SELL & RENT</span></div><div className="sr-account">{session ? <><span>{session.user.email}</span><button onClick={() => supabase.auth.signOut()}>Sign out</button></> : <button onClick={() => setShowAuth(true)}>Sign in</button>}<button className="sr-post" onClick={() => setShowForm(true)}>＋ Post listing</button></div></header>
     <section className="sr-hero"><div className="sr-kicker">ETHIOPIA'S CONNECTED MARKETPLACE</div><h1>Find it. Own it.<br/><em>Rent it.</em></h1><p>Discover property, vehicles, machinery and business assets across Ethiopia.</p><div className="sr-search"><span>⌕</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search products, property or city..." aria-label="Search listings"/></div><div className="sr-hero-actions"><button onClick={() => {setMode("Sale"); document.getElementById("sr-listings")?.scrollIntoView({behavior:"smooth"});}}>Buy & sell</button><button onClick={() => {setMode("Rent"); document.getElementById("sr-listings")?.scrollIntoView({behavior:"smooth"});}}>Find rentals</button><button onClick={() => {setMode("Lease"); document.getElementById("sr-listings")?.scrollIntoView({behavior:"smooth"});}}>Lease equipment</button></div></section>
-    <section className="sr-cats"><div className="sr-section-title"><div><small>EXPLORE</small><h2>Browse categories</h2></div><span>{listings.length} listings shown on this device</span></div><div className="sr-cat-row">{categories.map(c => <button key={c} className={category===c?"active":""} onClick={()=>setCategory(c)}>{c}</button>)}</div></section>
-    <section id="sr-listings" className="sr-listings"><div className="sr-demo-banner">PREVIEW MODE · Sample listings only. Public listings and cross-device posting activate after the dedicated MEA BOKO database is connected.</div><div className="sr-section-title"><div><small>MARKETPLACE</small><h2>Latest listings</h2></div><select value={mode} onChange={e=>setMode(e.target.value)} aria-label="Filter by transaction"><option>All</option><option>Sale</option><option>Rent</option><option>Lease</option></select></div>
+    <section className="sr-cats"><div className="sr-section-title"><div><small>EXPLORE</small><h2>Browse categories</h2></div><span>{listings.length} listings</span></div><div className="sr-cat-row">{categories.map(c => <button key={c} className={category===c?"active":""} onClick={()=>setCategory(c)}>{c}</button>)}</div></section>
+    <section id="sr-listings" className="sr-listings">
+      <div className="sr-section-title"><div><small>MARKETPLACE</small><h2>Latest listings</h2></div><select value={mode} onChange={e=>setMode(e.target.value)} aria-label="Filter by transaction"><option>All</option><option>Sale</option><option>Rent</option><option>Lease</option></select></div>
       {notice && <div className="sr-notice" role="status">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
-      {filtered.length ? <div className="sr-grid">{filtered.map(item=><article className="sr-card" key={item.id}><div className={"sr-photo " + item.image}><span>{item.category}</span><b>{item.mode}</b></div><div className="sr-card-body"><div className="sr-location">⌖ {item.city}</div><h3>{item.title}</h3><p>{item.description}</p><div className="sr-price"><strong>ETB {money(item.price)}</strong>{item.unit && <span> / {item.unit}</span>}</div><button className="sr-inquire" onClick={()=>askAbout(item)}>Contact / inquire ↗</button></div></article>)}</div> : <div className="sr-empty"><h3>No matching listings yet</h3><p>Try another category or search term, or post the first listing.</p><button onClick={()=>setShowForm(true)}>Post a listing</button></div>}
+      {filtered.length ? <div className="sr-grid">{filtered.map(item=><article className="sr-card" key={item.id}><div className={"sr-photo " + (item.category==="Vehicles"?"car":item.category==="Heavy machinery"?"machine":item.category==="Business"?"shop":"home")}><span>{item.category}</span><b>{item.offer_type}</b></div><div className="sr-card-body"><div className="sr-location">⌖ {item.city}</div><h3>{item.title}</h3><p>{item.description}</p><div className="sr-price"><strong>ETB {money(item.price_etb)}</strong>{item.price_period && item.price_period!=="one-time" && <span> / {item.price_period}</span>}</div>{item.status==="pending" && <div className="sr-pending">Awaiting admin approval</div>}<button className="sr-inquire" onClick={()=>askAbout(item)}>Contact / inquire ↗</button></div></article>)}</div> : <div className="sr-empty"><h3>No matching listings yet</h3><p>Try another category or search term, or post the first listing.</p><button onClick={()=>setShowForm(true)}>Post a listing</button></div>}
     </section>
-    <section className="sr-trust"><div><b>Local discovery</b><p>Search by city and category throughout Ethiopia.</p></div><div><b>Clear inquiries</b><p>Contact the advertiser before making a decision.</p></div><div><b>Safer marketplace</b><p>Meet safely and verify ownership, documents and terms before payment.</p></div></section>
-    <footer className="sr-footer"><b>MEA BOKO SELL & RENT</b><span>Independent marketplace module · Ethiopia</span></footer>
-    {showForm && <div className="sr-modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setShowForm(false);}}><form className="sr-form" onSubmit={saveListing}><div className="sr-form-head"><div><small>ADVERTISE AN ITEM</small><h2>Post a listing</h2></div><button type="button" onClick={()=>setShowForm(false)}>×</button></div><label>Listing title<input required maxLength="90" value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="e.g. 2-bedroom apartment"/></label><div className="sr-form-grid"><label>Category<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{categories.slice(1).map(c=><option key={c}>{c}</option>)}</select></label><label>Offer type<select value={form.mode} onChange={e=>setForm({...form,mode:e.target.value})}><option>Sale</option><option>Rent</option><option>Lease</option></select></label></div><div className="sr-form-grid"><label>Price (ETB)<input required type="number" min="1" value={form.price} onChange={e=>setForm({...form,price:e.target.value})} placeholder="Price"/></label><label>Price period<select value={form.unit} onChange={e=>setForm({...form,unit:e.target.value})}><option value="">One-time</option><option value="day">Per day</option><option value="week">Per week</option><option value="month">Per month</option></select></label></div><label>City / location<input required value={form.city} onChange={e=>setForm({...form,city:e.target.value})} placeholder="City, region"/></label><label>Seller phone (optional)<input value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} placeholder="Country code + number"/></label><label>Description<textarea rows="3" maxLength="500" value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Describe condition, availability and important details"/></label><p className="sr-form-note">Demo mode: this saves only in this browser. Public posting requires account verification and the shared MEA BOKO database.</p><button className="sr-submit" type="submit">Save listing</button></form></div>}
+    <section className="sr-trust"><div><b>Local discovery</b><p>Search by city and category throughout Ethiopia.</p></div><div><b>Clear inquiries</b><p>Contact the advertiser before making a decision.</p></div><div><b>Safer marketplace</b><p>Verify ownership, documents and terms before making payments.</p></div></section>
+    <footer className="sr-footer"><b>MEA BOKO SELL & RENT</b><span>Super App mini app · Ethiopia</span></footer>
+    {showForm && <div className="sr-modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setShowForm(false);}}><form className="sr-form" onSubmit={saveListing}><div className="sr-form-head"><div><small>ADVERTISE AN ITEM</small><h2>Post a listing</h2></div><button type="button" onClick={()=>setShowForm(false)}>×</button></div><label>Listing title<input required maxLength="120" value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="e.g. 2-bedroom apartment"/></label><div className="sr-form-grid"><label>Category<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{categories.slice(1).map(c=><option key={c}>{c}</option>)}</select></label><label>Offer type<select value={form.offer_type} onChange={e=>setForm({...form,offer_type:e.target.value})}><option>Sale</option><option>Rent</option><option>Lease</option></select></label></div><div className="sr-form-grid"><label>Price (ETB)<input required type="number" min="1" value={form.price_etb} onChange={e=>setForm({...form,price_etb:e.target.value})} placeholder="Price"/></label><label>Price period<select value={form.price_period} onChange={e=>setForm({...form,price_period:e.target.value})}><option value="one-time">One-time</option><option value="day">Per day</option><option value="week">Per week</option><option value="month">Per month</option><option value="year">Per year</option></select></label></div><label>City / location<input required value={form.city} onChange={e=>setForm({...form,city:e.target.value})} placeholder="City, region"/></label><label>Seller WhatsApp / phone<input value={form.contact_phone} onChange={e=>setForm({...form,contact_phone:e.target.value})} placeholder="+251..."/></label><label>Description<textarea rows="3" maxLength="3000" value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Condition, availability and important details"/></label><p className="sr-form-note">{hasSupabaseConfig ? "New listings are submitted as pending and require admin approval before public display." : "Preview mode: listing saves on this device only until Supabase settings are added."}</p><button className="sr-submit" type="submit" disabled={busy}>{busy?"Please wait…":"Submit listing"}</button></form></div>}
+    {showAuth && <div className="sr-modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setShowAuth(false);}}><form className="sr-form" onSubmit={signIn}><div className="sr-form-head"><div><small>MEA BOKO ACCOUNT</small><h2>{authMode==="signin"?"Sign in":"Create account"}</h2></div><button type="button" onClick={()=>setShowAuth(false)}>×</button></div><label>Email address<input type="email" required value={authEmail} onChange={e=>setAuthEmail(e.target.value)} placeholder="you@example.com"/></label><label>Password<input type="password" required minLength="6" value={authPassword} onChange={e=>setAuthPassword(e.target.value)} placeholder="At least 6 characters"/></label><button className="sr-submit" type="submit" disabled={busy}>{busy?"Please wait…":authMode==="signin"?"Sign in":"Create account"}</button><button type="button" className="sr-google" onClick={googleSignIn}>Continue with Google</button><p className="sr-auth-switch">{authMode==="signin"?"New to MEA BOKO?":"Already have an account?"} <button type="button" onClick={()=>setAuthMode(authMode==="signin"?"signup":"signin")}>{authMode==="signin"?"Create account":"Sign in"}</button></p></form></div>}
   </div>;
 }
