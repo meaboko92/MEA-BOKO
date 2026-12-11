@@ -89,9 +89,9 @@ function SignaturePad({ label, value, onChange }) {
       acceptedA &&
       acceptedB &&
       acceptedC &&
-      signatureA.trim() &&
-      signatureB.trim() &&
-      signatureC.trim(),
+      (signatureA.trim() || drawnA) &&
+      (signatureB.trim() || drawnB) &&
+      (signatureC.trim() || drawnC),
     [form, acceptedA, acceptedB, acceptedC, signatureA, signatureB, signatureC, drawnA, drawnB, drawnC]
   );
 
@@ -145,9 +145,9 @@ function SignaturePad({ label, value, onChange }) {
       `Cancellation/dispute terms: ${form.cancellation}`,
       `Additional terms: ${form.additionalTerms}`,
       "",
-      `First party typed signature: ${signatureA}`,
-      `Second party typed signature: ${signatureB}`,
-      `Third party (agent) typed signature: ${signatureC}`,
+      `First party signature: ${signatureA.trim() ? signatureA : drawnA ? "Handwritten signature captured (image not embedded in this text draft)" : "Not supplied"}`,
+      `Second party signature: ${signatureB.trim() ? signatureB : drawnB ? "Handwritten signature captured (image not embedded in this text draft)" : "Not supplied"}`,
+      `Third party (agent) signature: ${signatureC.trim() ? signatureC : drawnC ? "Handwritten signature captured (image not embedded in this text draft)" : "Not supplied"}`,
       `Witness: ${witness || "Not supplied"}`,
       "",
       "All three parties confirm they have reviewed the terms and intend to sign this agreement.",
