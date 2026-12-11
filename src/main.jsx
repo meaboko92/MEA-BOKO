@@ -1,6 +1,7 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
+import GlobalServiceFinder from "./GlobalServiceFinder.jsx";
 
 const modules = [
   ["MEA GEBERE", "Small farmers, agricultural products and finance discovery", "Agriculture"],
@@ -40,6 +41,7 @@ function App() {
           <h3>{name}</h3><p>{desc}</p><span className="module-foot">FOUNDATION DIRECTORY <b>↗</b></span>
         </article>)}</div>
       </section>
+      <GlobalServiceFinder />
       <section className="boundary"><strong>Independent coffee system</strong><p>COFDEE / MEA BOKO Coffee Ethiopia remains a separate application, repository and database. This app only lists it as an independent module; it does not merge or modify that system.</p></section>
     </main>
     <footer><span>© {new Date().getFullYear()} MEA BOKO</span><span>ETHIOPIA FIRST · BUILT FOR GLOBAL REACH</span></footer>
