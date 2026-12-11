@@ -73,7 +73,9 @@ export default function DigitalAgreement() {
   const [signatureA, setSignatureA] = useState("");
   const [signatureB, setSignatureB] = useState("");
   const [signatureC, setSignatureC] = useState("");
-  const [drawnA, setDrawnA] = useState("");\n  const [drawnB, setDrawnB] = useState("");\n  const [drawnC, setDrawnC] = useState("");
+  const [drawnA, setDrawnA] = useState("");
+  const [drawnB, setDrawnB] = useState("");
+  const [drawnC, setDrawnC] = useState("");
   const [witness, setWitness] = useState("");
   const [stage, setStage] = useState("edit");
   const [user, setUser] = useState(null);
