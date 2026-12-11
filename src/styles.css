@@ -1,3 +1,31 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 :root{font-family:'DM Sans',sans-serif;color:#132b3b;background:#f4f7f8;font-synthesis:none;text-rendering:optimizeLegibility}
-*{box-sizing:border-box}body{margin:0}.shell{max-width:1180px;margin:auto;padding:0 28px}.topbar;height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #dce5e9}
+*{box-sizing:border-box}body{margin:0}.shell{max-width:1180px;margin:auto;padding:0 28px}
+.topbar{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #dce5e9}
+.brand{display:flex;align-items:center;gap:12px;color:#092d46;text-decoration:none;font-family:Manrope,sans-serif;font-weight:800;letter-spacing:.03em}
+.brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#092d46;color:#e5bd59;font-size:15px}
+.brand small{display:block;font:600 9px 'DM Sans';letter-spacing:.2em;color:#66808d;margin-top:2px}
+.status,.tag{font-size:10px;letter-spacing:.12em;font-weight:700;color:#4b6875}.status i{display:inline-block;width:7px;height:7px;background:#27a477;border-radius:50%;margin-right:8px}
+.hero{padding:88px 0 64px;max-width:760px}.eyebrow{font-size:10px;font-weight:700;letter-spacing:.19em;color:#9a7627;margin:0 0 16px}
+.hero h1{font:800 clamp(46px,8vw,82px)/1.04 Manrope,sans-serif;letter-spacing:-.065em;color:#092d46;margin:0}.hero h1 em{font-style:normal;color:#16836c}
+.intro{max-width:560px;color:#627782;font-size:17px;line-height:1.7;margin:24px 0 28px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}.primary,.secondary{padding:13px 18px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:700}
+.primary{background:#092d46;color:white}.secondary{border:1px solid #cbd8dd;color:#234354}
+.ai-panel{display:flex;align-items:center;gap:20px;background:#092d46;color:white;padding:24px 28px;border-radius:14px;margin-bottom:76px;box-shadow:0 16px 40px #092d4618}
+.ai-icon{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:14px;background:#17465b;color:#e5bd59;font-size:25px}
+.ai-panel .eyebrow{margin-bottom:7px}.ai-panel h2{font:700 19px Manrope;margin:0 0 7px}
+.ai-panel p:not(.eyebrow){color:#c2d0d6;font-size:13px;line-height:1.6;margin:0;max-width:650px}
+.tag{margin-left:auto;color:#e5bd59;border:1px solid #426173;border-radius:20px;padding:7px 10px;white-space:nowrap}
+.section-heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:22px}
+.section-heading h2{font:800 32px Manrope;color:#092d46;margin:0;letter-spacing:-.04em}.section-heading>span{font-size:12px;color:#758994}
+.module-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.module{background:white;border:1px solid #e1e9ec;border-radius:12px;padding:20px;min-height:185px;display:flex;flex-direction:column}
+.module-top{display:flex;justify-content:space-between}.module-num{font:700 12px Manrope;color:#c39b42}
+.module-type{font-size:10px;color:#67808b;background:#f1f5f6;padding:5px 8px;border-radius:20px}
+.module h3{font:700 16px Manrope;color:#12364a;margin:22px 0 7px}.module p{font-size:12px;color:#70838c;line-height:1.6;margin:0 0 18px}
+.module-foot{margin-top:auto;font-size:9px;letter-spacing:.12em;color:#9aa9ae}.module-foot b{float:right;color:#16836c}
+.boundary{margin:42px 0 60px;padding:20px 22px;border-left:3px solid #c39b42;background:#edf2f3}
+.boundary strong{font:700 13px Manrope;color:#15394c}.boundary p{font-size:12px;color:#647983;line-height:1.65;margin:7px 0 0}
+footer{border-top:1px solid #dce5e9;padding:22px 0 30px;display:flex;justify-content:space-between;color:#87979e;font-size:9px;letter-spacing:.12em}
+@media(max-width:760px){.shell{padding:0 18px}.hero{padding:64px 0 48px}.module-grid{grid-template-columns:repeat(2,1fr)}.ai-panel{align-items:flex-start;flex-wrap:wrap;margin-bottom:55px}.tag{margin-left:68px}.section-heading h2{font-size:26px}}
+@media(max-width:480px){.module-grid{grid-template-columns:1fr}.status{font-size:8px}.intro{font-size:15px}.ai-panel{padding:19px}.section-heading>span{font-size:10px}footer{gap:12px;flex-direction:column}}
