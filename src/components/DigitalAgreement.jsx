@@ -1,0 +1,243 @@
+import React, { useMemo, useState } from "react";
+
+/**
+ * MEA BOKO Digital Agreement — reusable React form module.
+ * This is a front-end draft workflow. Connect it to an authenticated backend,
+ * audit log, PDF renderer and legally reviewed e-signature provider before
+ * using it as a production signing service.
+ */
+const AGREEMENT_TYPES = [
+  "Excavator / Machinery Rental",
+  "Coffee Buying & Selling",
+  "Vehicle / Trailer Rental",
+  "Agricultural Product Supply",
+  "Property Rental",
+  "Brokerage / Commission",
+  "Import & Export",
+  "General Business Agreement",
+];
+
+const initialForm = {
+  type: AGREEMENT_TYPES[0],
+  reference: "",
+  partyAName: "",
+  partyACompany: "",
+  partyAContact: "",
+  partyAAddress: "",
+  partyBName: "",
+  partyBCompany: "",
+  partyBContact: "",
+  partyBAddress: "",
+  item: "",
+  quantity: "",
+  unit: "",
+  amount: "",
+  currency: "ETB",
+  paymentTerms: "",
+  startDate: "",
+  endDate: "",
+  deliveryLocation: "",
+  qualityOrCondition: "",
+  responsibilities: "",
+  cancellation: "",
+  additionalTerms: "",
+};
+
+export default function DigitalAgreement() {
+  const [form, setForm] = useState(initialForm);
+  const [acceptedA, setAcceptedA] = useState(false);
+  const [acceptedB, setAcceptedB] = useState(false);
+  const [signatureA, setSignatureA] = useState("");
+  const [signatureB, setSignatureB] = useState("");
+  const [witness, setWitness] = useState("");
+  const [stage, setStage] = useState("edit");
+
+  const update = (key) => (event) =>
+    setForm((current) => ({ ...current, [key]: event.target.value }));
+
+  const ready = useMemo(
+    () =>
+      form.partyAName.trim() &&
+      form.partyBName.trim() &&
+      form.item.trim() &&
+      form.amount.trim() &&
+      form.paymentTerms.trim() &&
+      acceptedA &&
+      acceptedB &&
+      signatureA.trim() &&
+      signatureB.trim(),
+    [form, acceptedA, acceptedB, signatureA, signatureB]
+  );
+
+  const field = (label, key, placeholder = "", type = "text") => (
+    <label className="mb-field">
+      <span>{label}</span>
+      <input
+        type={type}
+        value={form[key]}
+        onChange={update(key)}
+        placeholder={placeholder}
+      />
+    </label>
+  );
+
+  const area = (label, key, placeholder) => (
+    <label className="mb-field">
+      <span>{label}</span>
+      <textarea
+        rows={3}
+        value={form[key]}
+        onChange={update(key)}
+        placeholder={placeholder}
+      />
+    </label>
+  );
+
+  const preview = () => {
+    const lines = [
+      "MEA BOKO — DIGITAL BUSINESS AGREEMENT",
+      `Agreement type: ${form.type}`,
+      `Reference: ${form.reference || "To be assigned"}`,
+      "",
+      `FIRST PARTY: ${form.partyAName} — ${form.partyACompany}`,
+      `Contact/address: ${form.partyAContact} / ${form.partyAAddress}`,
+      `SECOND PARTY: ${form.partyBName} — ${form.partyBCompany}`,
+      `Contact/address: ${form.partyBContact} / ${form.partyBAddress}`,
+      "",
+      `Goods/equipment/service: ${form.item}`,
+      `Quantity: ${form.quantity} ${form.unit}`,
+      `Agreed amount: ${form.currency} ${form.amount}`,
+      `Payment terms: ${form.paymentTerms}`,
+      `Start date: ${form.startDate}; End date: ${form.endDate}`,
+      `Delivery/location: ${form.deliveryLocation}`,
+      `Quality/condition: ${form.qualityOrCondition}`,
+      `Responsibilities: ${form.responsibilities}`,
+      `Cancellation/dispute terms: ${form.cancellation}`,
+      `Additional terms: ${form.additionalTerms}`,
+      "",
+      `First party typed signature: ${signatureA}`,
+      `Second party typed signature: ${signatureB}`,
+      `Witness: ${witness || "Not supplied"}`,
+      "",
+      "Both parties confirm they have reviewed the terms and intend to sign this agreement.",
+      "Signing and enforceability are subject to applicable law and identity/authority verification.",
+    ];
+    return lines.join("\n");
+  };
+
+  const downloadDraft = () => {
+    const blob = new Blob([preview()], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "mea-boko-agreement-draft.txt";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <main className="mb-agreement">
+      <style>{`
+        .mb-agreement{max-width:920px;margin:24px auto;padding:24px;color:#14233b;font-family:Arial,sans-serif}
+        .mb-head{background:linear-gradient(120deg,#092d55,#087b61);color:white;padding:26px;border-radius:18px}
+        .mb-head h1{margin:0 0 8px;font-size:26px}.mb-head p{margin:0;opacity:.9}
+        .mb-note{background:#fff8e8;border:1px solid #f0d69b;padding:12px 14px;border-radius:10px;margin:16px 0;font-size:13px}
+        .mb-card{border:1px solid #dce4ed;border-radius:14px;padding:18px;margin:16px 0;background:white}
+        .mb-card h2{font-size:17px;margin:0 0 14px}.mb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+        .mb-field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+        .mb-field input,.mb-field textarea,.mb-field select{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:11px;font:inherit;font-weight:400;background:#fff;color:#14233b}
+        .mb-field textarea{resize:vertical}.mb-check{display:flex;gap:9px;align-items:flex-start;margin:12px 0;font-size:13px}
+        .mb-actions{display:flex;gap:10px;flex-wrap:wrap}.mb-btn{border:0;border-radius:9px;padding:12px 18px;font-weight:700;cursor:pointer;background:#087b61;color:white}
+        .mb-btn.secondary{background:#e8eef5;color:#14233b}.mb-btn:disabled{opacity:.45;cursor:not-allowed}
+        .mb-preview{white-space:pre-wrap;background:#f7f9fc;border:1px solid #dce4ed;border-radius:10px;padding:16px;font:13px/1.6 monospace;overflow-wrap:anywhere}
+        @media(max-width:640px){.mb-agreement{padding:12px}.mb-grid{grid-template-columns:1fr}.mb-head h1{font-size:22px}}
+      `}</style>
+      <header className="mb-head">
+        <h1>MEA BOKO DIGITAL AGREEMENT</h1>
+        <p>Prepare, review and sign business agreements in one place.</p>
+      </header>
+      <div className="mb-note">
+        Draft tool only: this version does not verify identity, securely store signatures,
+        or certify legal enforceability. Have the agreement reviewed under applicable
+        Ethiopian law and connect a secure signing/audit service before production use.
+      </div>
+
+      <section className="mb-card">
+        <h2>1. Agreement details</h2>
+        <div className="mb-grid">
+          <label className="mb-field"><span>Agreement category</span>
+            <select value={form.type} onChange={update("type")}>
+              {AGREEMENT_TYPES.map((type) => <option key={type}>{type}</option>)}
+            </select>
+          </label>
+          {field("Reference number (optional)", "reference", "Assigned by MEA BOKO")}
+          {field("Goods, equipment or service", "item", "e.g. 30-ton excavator / Guji washed coffee")}
+          {field("Quantity", "quantity", "e.g. 20")}
+          {field("Unit", "unit", "e.g. days, hours, quintals, tonnes")}
+          <label className="mb-field"><span>Currency</span>
+            <select value={form.currency} onChange={update("currency")}>
+              <option>ETB</option><option>USD</option><option>EUR</option><option>Other</option>
+            </select>
+          </label>
+          {field("Total agreed amount", "amount", "Enter amount")}
+          {field("Start / delivery date", "startDate", "", "date")}
+          {field("End / completion date", "endDate", "", "date")}
+          {field("Delivery or work location", "deliveryLocation", "Town, site, warehouse or destination")}
+        </div>
+      </section>
+
+      <section className="mb-card">
+        <h2>2. First party — owner / seller / supplier</h2>
+        <div className="mb-grid">
+          {field("Full legal name", "partyAName")}
+          {field("Company / business name", "partyACompany")}
+          {field("Phone or email", "partyAContact")}
+          {field("Address", "partyAAddress")}
+        </div>
+      </section>
+
+      <section className="mb-card">
+        <h2>3. Second party — renter / buyer</h2>
+        <div className="mb-grid">
+          {field("Full legal name", "partyBName")}
+          {field("Company / business name", "partyBCompany")}
+          {field("Phone or email", "partyBContact")}
+          {field("Address", "partyBAddress")}
+        </div>
+      </section>
+
+      <section className="mb-card">
+        <h2>4. Commercial terms</h2>
+        <div className="mb-grid">
+          {area("Payment schedule and method", "paymentTerms", "Deposit, balance, due dates, bank/payment reference")}
+          {area("Product quality / equipment condition", "qualityOrCondition", "Coffee grade, moisture, defect limits / machinery condition and inspection")}
+          {area("Responsibilities of each party", "responsibilities", "Fuel, operator, maintenance, transport, loading, insurance, permits")}
+          {area("Cancellation, delay and dispute process", "cancellation", "Notice period, refund, late delivery, dispute resolution")}
+        </div>
+        {area("Additional agreed conditions", "additionalTerms", "Any other terms both parties accept")}
+      </section>
+
+      <section className="mb-card">
+        <h2>5. Review and signatures</h2>
+        <p>Each party should read the complete agreement before entering their name as a signature.</p>
+        <label className="mb-check"><input type="checkbox" checked={acceptedA} onChange={(e) => setAcceptedA(e.target.checked)} />
+          First party confirms they reviewed and agree to the terms shown in this draft.</label>
+        {field("First party typed signature (full name)", "unusedA", "")}
+        <input aria-label="First party typed signature" value={signatureA} onChange={(e) => setSignatureA(e.target.value)} placeholder="Type full legal name" />
+        <label className="mb-check"><input type="checkbox" checked={acceptedB} onChange={(e) => setAcceptedB(e.target.checked)} />
+          Second party confirms they reviewed and agree to the terms shown in this draft.</label>
+        <input aria-label="Second party typed signature" value={signatureB} onChange={(e) => setSignatureB(e.target.value)} placeholder="Type full legal name" />
+        {field("Witness name (optional)", "unusedWitness", "")}
+        <input aria-label="Witness name" value={witness} onChange={(e) => setWitness(e.target.value)} placeholder="Witness full name" />
+        <div className="mb-actions" style={{marginTop:16}}>
+          <button className="mb-btn secondary" type="button" onClick={() => setStage("preview")}>Review agreement</button>
+          <button className="mb-btn" type="button" disabled={!ready} onClick={downloadDraft}>Download draft record</button>
+        </div>
+        {stage === "preview" && <div style={{marginTop:16}}>
+          <h2>Agreement preview</h2>
+          <pre className="mb-preview">{preview()}</pre>
+        </div>}
+      </section>
+    </main>
+  );
+}
