@@ -65,14 +65,15 @@ function SignaturePad({ label, value, onChange }) {
     <div className="mb-actions"><button className="mb-btn secondary" type="button" onClick={clear}>Clear signature</button><span style={{fontSize:12,alignSelf:"center"}}>{value ? "Handwritten signature captured on this device" : "No handwritten signature captured"}</span></div>
   </div>;
 }
-\nexport default function DigitalAgreement() {
+export default function DigitalAgreement() {
   const [form, setForm] = useState(initialForm);
   const [acceptedA, setAcceptedA] = useState(false);
   const [acceptedB, setAcceptedB] = useState(false);
   const [acceptedC, setAcceptedC] = useState(false);
   const [signatureA, setSignatureA] = useState("");
   const [signatureB, setSignatureB] = useState("");
-  const [signatureC, setSignatureC] = useState("");\n  const [drawnA, setDrawnA] = useState("");\n  const [drawnB, setDrawnB] = useState("");\n  const [drawnC, setDrawnC] = useState("");
+  const [signatureC, setSignatureC] = useState("");
+  const [drawnA, setDrawnA] = useState("");\n  const [drawnB, setDrawnB] = useState("");\n  const [drawnC, setDrawnC] = useState("");
   const [witness, setWitness] = useState("");
   const [stage, setStage] = useState("edit");
   const [user, setUser] = useState(null);
@@ -315,13 +316,16 @@ function SignaturePad({ label, value, onChange }) {
         <p>Each party should read the complete agreement before entering their name as a signature.</p>
         <label className="mb-check"><input type="checkbox" checked={acceptedA} onChange={(e) => setAcceptedA(e.target.checked)} />
           First party confirms they reviewed and agree to the terms shown in this draft.</label>
-        <input aria-label="First party typed signature" value={signatureA} onChange={(e) => setSignatureA(e.target.value)} placeholder="Type full legal name (or draw below)" />\n        <SignaturePad label="Seller electronic signature" value={drawnA} onChange={setDrawnA} />
+        <input aria-label="First party typed signature" value={signatureA} onChange={(e) => setSignatureA(e.target.value)} placeholder="Type full legal name (or draw below)" />
+        <SignaturePad label="Seller electronic signature" value={drawnA} onChange={setDrawnA} />
         <label className="mb-check"><input type="checkbox" checked={acceptedB} onChange={(e) => setAcceptedB(e.target.checked)} />
           Second party confirms they reviewed and agree to the terms shown in this draft.</label>
-        <input aria-label="Second party typed signature" value={signatureB} onChange={(e) => setSignatureB(e.target.value)} placeholder="Buyer / renter: type full legal name (or draw below)" />\n        <SignaturePad label="Buyer electronic signature" value={drawnB} onChange={setDrawnB} />
+        <input aria-label="Second party typed signature" value={signatureB} onChange={(e) => setSignatureB(e.target.value)} placeholder="Buyer / renter: type full legal name (or draw below)" />
+        <SignaturePad label="Buyer electronic signature" value={drawnB} onChange={setDrawnB} />
         <label className="mb-check"><input type="checkbox" checked={acceptedC} onChange={(e) => setAcceptedC(e.target.checked)} />
           Third party agent / broker confirms they reviewed and agree to the terms, including the commission terms.</label>
-        <input aria-label="Third party agent typed signature" value={signatureC} onChange={(e) => setSignatureC(e.target.value)} placeholder="Agent / broker: type full legal name (or draw below)" />\n        <SignaturePad label="Agent / broker electronic signature" value={drawnC} onChange={setDrawnC} />
+        <input aria-label="Third party agent typed signature" value={signatureC} onChange={(e) => setSignatureC(e.target.value)} placeholder="Agent / broker: type full legal name (or draw below)" />
+        <SignaturePad label="Agent / broker electronic signature" value={drawnC} onChange={setDrawnC} />
         <input aria-label="Witness name" value={witness} onChange={(e) => setWitness(e.target.value)} placeholder="Witness full name" />
         <div className="mb-actions" style={{marginTop:16}}>
           <button className="mb-btn" type="button" disabled={!user || saving} onClick={saveDraft}>{saving ? "Saving..." : "Save private draft"}</button>
