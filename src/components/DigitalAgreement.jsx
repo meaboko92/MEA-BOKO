@@ -28,6 +28,12 @@ const initialForm = {
   partyBCompany: "",
   partyBContact: "",
   partyBAddress: "",
+  partyCName: "",
+  partyCCompany: "",
+  partyCContact: "",
+  partyCAddress: "",
+  agentCommission: "",
+  agentCommissionTerms: "",
   item: "",
   quantity: "",
   unit: "",
@@ -47,8 +53,10 @@ export default function DigitalAgreement() {
   const [form, setForm] = useState(initialForm);
   const [acceptedA, setAcceptedA] = useState(false);
   const [acceptedB, setAcceptedB] = useState(false);
+  const [acceptedC, setAcceptedC] = useState(false);
   const [signatureA, setSignatureA] = useState("");
   const [signatureB, setSignatureB] = useState("");
+  const [signatureC, setSignatureC] = useState("");
   const [witness, setWitness] = useState("");
   const [stage, setStage] = useState("edit");
 
@@ -59,14 +67,17 @@ export default function DigitalAgreement() {
     () =>
       form.partyAName.trim() &&
       form.partyBName.trim() &&
+      form.partyCName.trim() &&
       form.item.trim() &&
       form.amount.trim() &&
       form.paymentTerms.trim() &&
       acceptedA &&
       acceptedB &&
+      acceptedC &&
       signatureA.trim() &&
-      signatureB.trim(),
-    [form, acceptedA, acceptedB, signatureA, signatureB]
+      signatureB.trim() &&
+      signatureC.trim(),
+    [form, acceptedA, acceptedB, acceptedC, signatureA, signatureB, signatureC]
   );
 
   const field = (label, key, placeholder = "", type = "text") => (
@@ -101,8 +112,12 @@ export default function DigitalAgreement() {
       "",
       `FIRST PARTY: ${form.partyAName} — ${form.partyACompany}`,
       `Contact/address: ${form.partyAContact} / ${form.partyAAddress}`,
-      `SECOND PARTY: ${form.partyBName} — ${form.partyBCompany}`,
+      `SECOND PARTY (BUYER / RENTER): ${form.partyBName} — ${form.partyBCompany}`,
       `Contact/address: ${form.partyBContact} / ${form.partyBAddress}`,
+      `THIRD PARTY (AGENT / BROKER): ${form.partyCName} — ${form.partyCCompany}`,
+      `Contact/address: ${form.partyCContact} / ${form.partyCAddress}`,
+      `Agent commission: ${form.agentCommission || "Not specified"}`,
+      `Commission terms: ${form.agentCommissionTerms || "Not specified"}`,
       "",
       `Goods/equipment/service: ${form.item}`,
       `Quantity: ${form.quantity} ${form.unit}`,
@@ -117,9 +132,10 @@ export default function DigitalAgreement() {
       "",
       `First party typed signature: ${signatureA}`,
       `Second party typed signature: ${signatureB}`,
+      `Third party (agent) typed signature: ${signatureC}`,
       `Witness: ${witness || "Not supplied"}`,
       "",
-      "Both parties confirm they have reviewed the terms and intend to sign this agreement.",
+      "All three parties confirm they have reviewed the terms and intend to sign this agreement.",
       "Signing and enforceability are subject to applicable law and identity/authority verification.",
     ];
     return lines.join("\n");
@@ -197,7 +213,7 @@ export default function DigitalAgreement() {
       </section>
 
       <section className="mb-card">
-        <h2>3. Second party — renter / buyer</h2>
+        <h2>3. Second party — buyer / renter</h2>
         <div className="mb-grid">
           {field("Full legal name", "partyBName")}
           {field("Company / business name", "partyBCompany")}
@@ -207,7 +223,19 @@ export default function DigitalAgreement() {
       </section>
 
       <section className="mb-card">
-        <h2>4. Commercial terms</h2>
+        <h2>4. Third party — MEA BOKO agent / broker</h2>
+        <div className="mb-grid">
+          {field("Agent full legal name", "partyCName")}
+          {field("Agency / company name", "partyCCompany")}
+          {field("Phone or email", "partyCContact")}
+          {field("Address", "partyCAddress")}
+          {field("Agreed commission", "agentCommission", "e.g. 2% or ETB amount")}
+          {field("Commission payment terms", "agentCommissionTerms", "Who pays, when due, and payment method")}
+        </div>
+      </section>
+
+      <section className="mb-card">
+        <h2>5. Commercial terms</h2>
         <div className="mb-grid">
           {area("Payment schedule and method", "paymentTerms", "Deposit, balance, due dates, bank/payment reference")}
           {area("Product quality / equipment condition", "qualityOrCondition", "Coffee grade, moisture, defect limits / machinery condition and inspection")}
@@ -218,14 +246,17 @@ export default function DigitalAgreement() {
       </section>
 
       <section className="mb-card">
-        <h2>5. Review and signatures</h2>
+        <h2>6. Review and signatures — all three parties</h2>
         <p>Each party should read the complete agreement before entering their name as a signature.</p>
         <label className="mb-check"><input type="checkbox" checked={acceptedA} onChange={(e) => setAcceptedA(e.target.checked)} />
           First party confirms they reviewed and agree to the terms shown in this draft.</label>
         <input aria-label="First party typed signature" value={signatureA} onChange={(e) => setSignatureA(e.target.value)} placeholder="Type full legal name" />
         <label className="mb-check"><input type="checkbox" checked={acceptedB} onChange={(e) => setAcceptedB(e.target.checked)} />
           Second party confirms they reviewed and agree to the terms shown in this draft.</label>
-        <input aria-label="Second party typed signature" value={signatureB} onChange={(e) => setSignatureB(e.target.value)} placeholder="Type full legal name" />
+        <input aria-label="Second party typed signature" value={signatureB} onChange={(e) => setSignatureB(e.target.value)} placeholder="Buyer / renter: type full legal name" />
+        <label className="mb-check"><input type="checkbox" checked={acceptedC} onChange={(e) => setAcceptedC(e.target.checked)} />
+          Third party agent / broker confirms they reviewed and agree to the terms, including the commission terms.</label>
+        <input aria-label="Third party agent typed signature" value={signatureC} onChange={(e) => setSignatureC(e.target.value)} placeholder="Agent / broker: type full legal name" />
         <input aria-label="Witness name" value={witness} onChange={(e) => setWitness(e.target.value)} placeholder="Witness full name" />
         <div className="mb-actions" style={{marginTop:16}}>
           <button className="mb-btn secondary" type="button" onClick={() => setStage("preview")}>Review agreement</button>
