@@ -1,3 +1,11 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-export default defineConfig({ plugins: [react()], base: "/MEA-BOKO/" });
+
+// GitHub Pages serves this repository under /MEA-BOKO/.
+// Cloudflare Pages serves the app from the site root (/).
+const base = process.env.GITHUB_ACTIONS ? "/MEA-BOKO/" : "/";
+
+export default defineConfig({
+  plugins: [react()],
+  base,
+});
