@@ -18,6 +18,52 @@ const modules = [
   ["MEA BOKO COFFEE", "Independent COFDEE coffee marketplace", "Independent"]
 ];
 
+
+function CentralAssistant() {
+  const endpoint = import.meta.env.VITE_MEABOKO_AI_WEBHOOK_URL;
+  const [message, setMessage] = useState("");
+  const [reply, setReply] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [conversationId] = useState(() => `web-${Date.now()}`);
+
+  async function sendMessage(event) {
+    event.preventDefault();
+    const clean = message.trim();
+    if (!clean || busy) return;
+    if (!endpoint) {
+      setError("The AI connection is being configured. Please try again later.");
+      return;
+    }
+    setBusy(true); setError(""); setReply("");
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: clean, channel: "super-app", conversation_id: conversationId, user_name: "website-visitor" })
+      });
+      if (!response.ok) throw new Error("The assistant is temporarily unavailable.");
+      const data = await response.json();
+      setReply(data.response || data.reply || "I received your request, but no reply text was returned.");
+      setMessage("");
+    } catch (err) {
+      setError(err.message || "Could not reach MEA BOKO AI. Please try again.");
+    } finally { setBusy(false); }
+  }
+
+  return <section className="central-assistant" aria-labelledby="central-ai-title">
+    <div className="assistant-heading"><div><p className="eyebrow">MEA BOKO SUPER AI</p><h2 id="central-ai-title">Ask the central assistant</h2><p>Get help finding the right MEA BOKO department or understanding our services.</p></div><span className="assistant-live">AI ASSISTANT</span></div>
+    <form className="assistant-form" onSubmit={sendMessage}>
+      <label className="sr-only" htmlFor="assistant-message">Your message</label>
+      <textarea id="assistant-message" value={message} onChange={e => setMessage(e.target.value)} placeholder="How can MEA BOKO help you?" rows="3" maxLength="2000" />
+      <button type="submit" disabled={busy || !message.trim()}>{busy ? "Connecting…" : "Send message"}</button>
+    </form>
+    {error && <p className="assistant-error" role="alert">{error}</p>}
+    {reply && <div className="assistant-reply" role="status"><strong>MEA BOKO AI</strong><p>{reply}</p></div>}
+    <p className="assistant-note">Do not enter passwords, payment details or private credentials.</p>
+  </section>;
+}
+
 function App() {
   const [sellRent, setSellRent] = useState(window.location.hash === "#sell-rent");
   useEffect(() => {
@@ -40,9 +86,10 @@ function App() {
         <div className="hero-actions"><a className="primary" href="#modules">Explore modules</a><a className="secondary" href="https://github.com/meaboko92/MEA-BOKO">GitHub repository ↗</a></div>
       </section>
       <section className="ai-panel">
-        <div className="ai-icon">✦</div><div><p className="eyebrow">CENTRAL INTELLIGENCE</p><h2>MEA BOKO SUPER AI</h2><p>One central AI coordinating specialist agents across the platform. AI connections are not activated in this foundation build.</p></div>
-        <span className="tag">PLANNED</span>
+        <div className="ai-icon">✦</div><div><p className="eyebrow">CENTRAL INTELLIGENCE</p><h2>MEA BOKO SUPER AI</h2><p>One central AI coordinating specialist agents across the platform, with coffee kept independent.</p></div>
+        <span className="tag">CONNECTING</span>
       </section>
+      <CentralAssistant />
       <section id="modules" className="modules">
         <div className="section-heading"><div><p className="eyebrow">THE ECOSYSTEM</p><h2>Platform modules</h2></div><span>11 starter modules</span></div>
         <div className="module-grid">{modules.map(([name, desc, type], i) => <article className="module" key={name}>
