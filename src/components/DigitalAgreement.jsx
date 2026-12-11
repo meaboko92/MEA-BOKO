@@ -1,4 +1,5 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { supabase } from "../lib/supabase.js";
 
 /**
  * MEA BOKO Digital Agreement — reusable React form module.
@@ -74,6 +75,45 @@ function SignaturePad({ label, value, onChange }) {
   const [signatureC, setSignatureC] = useState("");\n  const [drawnA, setDrawnA] = useState("");\n  const [drawnB, setDrawnB] = useState("");\n  const [drawnC, setDrawnC] = useState("");
   const [witness, setWitness] = useState("");
   const [stage, setStage] = useState("edit");
+  const [user, setUser] = useState(null);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [authMessage, setAuthMessage] = useState("");
+  const [saveMessage, setSaveMessage] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!supabase) return;
+    let active = true;
+    supabase.auth.getSession().then(({ data }) => { if (active) setUser(data.session?.user ?? null); });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
+    return () => { active = false; subscription.unsubscribe(); };
+  }, []);
+
+  const authenticate = async (mode) => {
+    if (!supabase) return setAuthMessage("Supabase environment settings are missing.");
+    setAuthMessage("");
+    const result = mode === "signup" ? await supabase.auth.signUp({ email: email.trim(), password }) : await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    if (result.error) setAuthMessage(result.error.message);
+    else if (mode === "signup" && !result.data.session) setAuthMessage("Check your email to confirm your account, then sign in.");
+    else setAuthMessage("Account connected.");
+  };
+
+  const saveDraft = async () => {
+    if (!supabase || !user) return setSaveMessage("Sign in to save a private draft.");
+    setSaving(true); setSaveMessage("");
+    const agreementNumber = `MB-${Date.now()}`;
+    const parties = {
+      first: { name: form.partyAName, company: form.partyACompany, contact: form.partyAContact, address: form.partyAAddress },
+      second: { name: form.partyBName, company: form.partyBCompany, contact: form.partyBContact, address: form.partyBAddress },
+      agent: { name: form.partyCName, company: form.partyCCompany, contact: form.partyCContact, address: form.partyCAddress, commission: form.agentCommission, commissionTerms: form.agentCommissionTerms }
+    };
+    const { data, error } = await supabase.from("agreements").insert({ created_by: user.id, agreement_number: agreementNumber, agreement_type: form.type, reference: form.reference || null, status: "draft", parties, terms: { ...form, partyAName: undefined, partyACompany: undefined, partyAContact: undefined, partyAAddress: undefined, partyBName: undefined, partyBCompany: undefined, partyBContact: undefined, partyBAddress: undefined, partyCName: undefined, partyCCompany: undefined, partyCContact: undefined, partyCAddress: undefined, agentCommission: undefined, agentCommissionTerms: undefined } }).select("id, agreement_number").single();
+    if (error) { setSaveMessage(`Could not save draft: ${error.message}`); setSaving(false); return; }
+    const audit = await supabase.from("agreement_audit_events").insert({ agreement_id: data.id, action: "created", details: { source: "MEA BOKO Digital Agreement form", recordType: "draft" } });
+    setSaveMessage(audit.error ? `Draft ${data.agreement_number} saved; audit entry could not be recorded.` : `Private draft saved: ${data.agreement_number}`);
+    setSaving(false);
+  };
 
   const update = (key) => (event) =>
     setForm((current) => ({ ...current, [key]: event.target.value }));
@@ -194,6 +234,16 @@ function SignaturePad({ label, value, onChange }) {
       </div>
 
       <section className="mb-card">
+        <h2>Private draft account</h2>
+        {supabase ? (user ? <div className="mb-actions"><span>Signed in: {user.email}</span><button className="mb-btn secondary" type="button" onClick={async () => { await supabase.auth.signOut(); setAuthMessage("Signed out."); }}>Sign out</button></div> : <div className="mb-grid">
+          <label className="mb-field"><span>Email</span><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
+          <label className="mb-field"><span>Password</span><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" /></label>
+          <div className="mb-actions"><button className="mb-btn" type="button" onClick={() => authenticate("signin")}>Sign in</button><button className="mb-btn secondary" type="button" onClick={() => authenticate("signup")}>Create account</button></div>
+        </div>) : <p>Cloud saving is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in the deployment environment.</p>}
+        {authMessage && <p role="status">{authMessage}</p>}
+      </section>
+
+      <section className="mb-card">
         <h2>1. Agreement details</h2>
         <div className="mb-grid">
           <label className="mb-field"><span>Agreement category</span>
@@ -274,9 +324,11 @@ function SignaturePad({ label, value, onChange }) {
         <input aria-label="Third party agent typed signature" value={signatureC} onChange={(e) => setSignatureC(e.target.value)} placeholder="Agent / broker: type full legal name (or draw below)" />\n        <SignaturePad label="Agent / broker electronic signature" value={drawnC} onChange={setDrawnC} />
         <input aria-label="Witness name" value={witness} onChange={(e) => setWitness(e.target.value)} placeholder="Witness full name" />
         <div className="mb-actions" style={{marginTop:16}}>
+          <button className="mb-btn" type="button" disabled={!user || saving} onClick={saveDraft}>{saving ? "Saving..." : "Save private draft"}</button>
           <button className="mb-btn secondary" type="button" onClick={() => setStage("preview")}>Review agreement</button>
           <button className="mb-btn" type="button" disabled={!ready} onClick={downloadDraft}>Download draft record</button>
         </div>
+        {saveMessage && <p role="status">{saveMessage}</p>}
         {stage === "preview" && <div style={{marginTop:16}}>
           <h2>Agreement preview</h2>
           <pre className="mb-preview">{preview()}</pre>
