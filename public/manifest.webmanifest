@@ -1,12 +1,19 @@
 {
   "id": "./",
-  "name": "MEA BOKO Sell & Rent",
-  "short_name": "MEA SellRent",
-  "description": "Buy, sell, rent and lease property, vehicles and equipment across Ethiopia.",
-  "start_url": "./#sell-rent",
+  "name": "MEA BOKO Super App",
+  "short_name": "MEA BOKO",
+  "description": "MEA BOKO — one connected platform for business, services and communities.",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f5f7f6",
   "theme_color": "#092d46",
-  "icons": [{ "src": "./mea-boko-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "icons": [
+    {
+      "src": "./mea-boko-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
