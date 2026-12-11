@@ -24,17 +24,18 @@ export default function SellRent({ onBack }) {
   const [authEmail, setAuthEmail] = useState("");
   const [authPassword, setAuthPassword] = useState("");
   const [form, setForm] = useState(emptyForm);
+  const [photos, setPhotos] = useState([]);
   const [notice, setNotice] = useState(hasSupabaseConfig ? "Connecting to MEA BOKO marketplace…" : "Preview mode: connect the MEA BOKO Super App Supabase project to publish live listings.");
   const [busy, setBusy] = useState(false);
 
   async function loadListings() {
     if (!supabase) return;
     const { data, error } = await supabase.from("sell_rent_listings")
-      .select("id,seller_id,title,category,offer_type,price_etb,price_period,city,description,contact_phone,status,created_at")
+      .select("id,seller_id,title,category,offer_type,price_etb,price_period,city,description,contact_phone,status,created_at,sell_rent_listing_images(storage_path,sort_order)")
       .order("created_at", { ascending: false });
     if (error) setNotice("Marketplace database is not ready yet. Apply the Sell & Rent migration in the MEA BOKO Super App Supabase project.");
     else {
-      setListings((data || []).filter(x => x.status === "published" || x.seller_id === session?.user?.id));
+      setListings((data || []).filter(x => x.status === "published" || x.seller_id === session?.user?.id).map(x => ({ ...x, imageUrl: x.sell_rent_listing_images?.length ? supabase.storage.from("sell-rent-images").getPublicUrl(x.sell_rent_listing_images.sort((a,b)=>a.sort_order-b.sort_order)[0].storage_path).data.publicUrl : "" })));
       setNotice((data || []).length ? "" : "No published listings yet. Be the first to post an item.");
     }
   }
@@ -63,20 +64,35 @@ export default function SellRent({ onBack }) {
       setShowForm(false);
       setNotice("Saved as a local preview only. Add the Super App Supabase settings to publish across devices.");
       setForm(emptyForm);
+      setPhotos([]);
       return;
     }
     if (!session) { setNotice("Sign in to post a listing. Your listing details are kept in this form."); setShowAuth(true); return; }
     setBusy(true);
-    const { error } = await supabase.from("sell_rent_listings").insert({
+    const { data: listing, error } = await supabase.from("sell_rent_listings").insert({
       seller_id: session.user.id, title: form.title.trim(), category: form.category,
       offer_type: form.offer_type, price_etb: Number(form.price_etb),
       price_period: form.price_period, city: form.city.trim(),
       description: form.description.trim(), contact_phone: form.contact_phone.trim() || null,
       status: "pending"
-    });
+    }).select("id").single();
+    if (!error && photos.length && listing?.id) {
+      const uploaded = [];
+      for (let i = 0; i < photos.length; i++) {
+        const file = photos[i];
+        const safeName = file.name.toLowerCase().replace(/[^a-z0-9.-]/g, "-");
+        const path = `${session.user.id}/${listing.id}/${Date.now()}-${i}-${safeName}`;
+        const result = await supabase.storage.from("sell-rent-images").upload(path, file, { contentType: file.type, upsert: false });
+        if (!result.error) uploaded.push({ listing_id: listing.id, seller_id: session.user.id, storage_path: path, sort_order: i });
+      }
+      if (uploaded.length) {
+        const imageResult = await supabase.from("sell_rent_listing_images").insert(uploaded);
+        if (imageResult.error) setNotice("Listing saved, but image records could not be saved: " + imageResult.error.message);
+      }
+    }
     setBusy(false);
     if (error) setNotice("Could not submit listing: " + error.message);
-    else { setShowForm(false); setForm(emptyForm); setNotice("Listing submitted for admin review. It will appear publicly after approval."); loadListings(); }
+    else { setShowForm(false); setForm(emptyForm); setPhotos([]); setNotice("Listing submitted for admin review. It will appear publicly after approval."); loadListings(); }
   }
 
   async function signIn(e) {
@@ -119,11 +135,11 @@ export default function SellRent({ onBack }) {
     <section id="sr-listings" className="sr-listings">
       <div className="sr-section-title"><div><small>MARKETPLACE</small><h2>Latest listings</h2></div><select value={mode} onChange={e=>setMode(e.target.value)} aria-label="Filter by transaction"><option>All</option><option>Sale</option><option>Rent</option><option>Lease</option></select></div>
       {notice && <div className="sr-notice" role="status">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
-      {filtered.length ? <div className="sr-grid">{filtered.map(item=><article className="sr-card" key={item.id}><div className={"sr-photo " + (item.category==="Vehicles"?"car":item.category==="Heavy machinery"?"machine":item.category==="Business"?"shop":"home")}><span>{item.category}</span><b>{item.offer_type}</b></div><div className="sr-card-body"><div className="sr-location">⌖ {item.city}</div><h3>{item.title}</h3><p>{item.description}</p><div className="sr-price"><strong>ETB {money(item.price_etb)}</strong>{item.price_period && item.price_period!=="one-time" && <span> / {item.price_period}</span>}</div>{item.status==="pending" && <div className="sr-pending">Awaiting admin approval</div>}<button className="sr-inquire" onClick={()=>askAbout(item)}>Contact / inquire ↗</button></div></article>)}</div> : <div className="sr-empty"><h3>No matching listings yet</h3><p>Try another category or search term, or post the first listing.</p><button onClick={()=>setShowForm(true)}>Post a listing</button></div>}
+      {filtered.length ? <div className="sr-grid">{filtered.map(item=><article className="sr-card" key={item.id}><div className={"sr-photo " + (item.category==="Vehicles"?"car":item.category==="Heavy machinery"?"machine":item.category==="Business"?"shop":"home")} style={item.imageUrl?{backgroundImage:`linear-gradient(180deg,rgba(5,22,35,.05),rgba(5,22,35,.35)),url("${item.imageUrl}")`,backgroundSize:"cover",backgroundPosition:"center"}:{}}><span>{item.category}</span><b>{item.offer_type}</b></div><div className="sr-card-body"><div className="sr-location">⌖ {item.city}</div><h3>{item.title}</h3><p>{item.description}</p><div className="sr-price"><strong>ETB {money(item.price_etb)}</strong>{item.price_period && item.price_period!=="one-time" && <span> / {item.price_period}</span>}</div>{item.status==="pending" && <div className="sr-pending">Awaiting admin approval</div>}<button className="sr-inquire" onClick={()=>askAbout(item)}>Contact / inquire ↗</button></div></article>)}</div> : <div className="sr-empty"><h3>No matching listings yet</h3><p>Try another category or search term, or post the first listing.</p><button onClick={()=>setShowForm(true)}>Post a listing</button></div>}
     </section>
     <section className="sr-trust"><div><b>Local discovery</b><p>Search by city and category throughout Ethiopia.</p></div><div><b>Clear inquiries</b><p>Contact the advertiser before making a decision.</p></div><div><b>Safer marketplace</b><p>Verify ownership, documents and terms before making payments.</p></div></section>
     <footer className="sr-footer"><b>MEA BOKO SELL & RENT</b><span>Super App mini app · Ethiopia</span></footer>
-    {showForm && <div className="sr-modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setShowForm(false);}}><form className="sr-form" onSubmit={saveListing}><div className="sr-form-head"><div><small>ADVERTISE AN ITEM</small><h2>Post a listing</h2></div><button type="button" onClick={()=>setShowForm(false)}>×</button></div><label>Listing title<input required maxLength="120" value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="e.g. 2-bedroom apartment"/></label><div className="sr-form-grid"><label>Category<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{categories.slice(1).map(c=><option key={c}>{c}</option>)}</select></label><label>Offer type<select value={form.offer_type} onChange={e=>setForm({...form,offer_type:e.target.value})}><option>Sale</option><option>Rent</option><option>Lease</option></select></label></div><div className="sr-form-grid"><label>Price (ETB)<input required type="number" min="1" value={form.price_etb} onChange={e=>setForm({...form,price_etb:e.target.value})} placeholder="Price"/></label><label>Price period<select value={form.price_period} onChange={e=>setForm({...form,price_period:e.target.value})}><option value="one-time">One-time</option><option value="day">Per day</option><option value="week">Per week</option><option value="month">Per month</option><option value="year">Per year</option></select></label></div><label>City / location<input required value={form.city} onChange={e=>setForm({...form,city:e.target.value})} placeholder="City, region"/></label><label>Seller WhatsApp / phone<input value={form.contact_phone} onChange={e=>setForm({...form,contact_phone:e.target.value})} placeholder="+251..."/></label><label>Description<textarea rows="3" maxLength="3000" value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Condition, availability and important details"/></label><p className="sr-form-note">{hasSupabaseConfig ? "New listings are submitted as pending and require admin approval before public display." : "Preview mode: listing saves on this device only until Supabase settings are added."}</p><button className="sr-submit" type="submit" disabled={busy}>{busy?"Please wait…":"Submit listing"}</button></form></div>}
+    {showForm && <div className="sr-modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setShowForm(false);}}><form className="sr-form" onSubmit={saveListing}><div className="sr-form-head"><div><small>ADVERTISE AN ITEM</small><h2>Post a listing</h2></div><button type="button" onClick={()=>setShowForm(false)}>×</button></div><label>Listing title<input required maxLength="120" value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="e.g. 2-bedroom apartment"/></label><div className="sr-form-grid"><label>Category<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{categories.slice(1).map(c=><option key={c}>{c}</option>)}</select></label><label>Offer type<select value={form.offer_type} onChange={e=>setForm({...form,offer_type:e.target.value})}><option>Sale</option><option>Rent</option><option>Lease</option></select></label></div><div className="sr-form-grid"><label>Price (ETB)<input required type="number" min="1" value={form.price_etb} onChange={e=>setForm({...form,price_etb:e.target.value})} placeholder="Price"/></label><label>Price period<select value={form.price_period} onChange={e=>setForm({...form,price_period:e.target.value})}><option value="one-time">One-time</option><option value="day">Per day</option><option value="week">Per week</option><option value="month">Per month</option><option value="year">Per year</option></select></label></div><label>City / location<input required value={form.city} onChange={e=>setForm({...form,city:e.target.value})} placeholder="City, region"/></label><label>Photos (up to 5, JPG/PNG/WebP, 8 MB each)<input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={e=>{const chosen=Array.from(e.target.files||[]).slice(0,5).filter(file=>file.size<=8*1024*1024);setPhotos(chosen);}}/><small className="sr-form-note">{photos.length} photo(s) selected</small></label><label>Seller WhatsApp / phone<input value={form.contact_phone} onChange={e=>setForm({...form,contact_phone:e.target.value})} placeholder="+251..."/></label><label>Description<textarea rows="3" maxLength="3000" value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Condition, availability and important details"/></label><p className="sr-form-note">{hasSupabaseConfig ? "New listings are submitted as pending and require admin approval before public display." : "Preview mode: listing saves on this device only until Supabase settings are added."}</p><button className="sr-submit" type="submit" disabled={busy}>{busy?"Please wait…":"Submit listing"}</button></form></div>}
     {showAuth && <div className="sr-modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setShowAuth(false);}}><form className="sr-form" onSubmit={signIn}><div className="sr-form-head"><div><small>MEA BOKO ACCOUNT</small><h2>{authMode==="signin"?"Sign in":"Create account"}</h2></div><button type="button" onClick={()=>setShowAuth(false)}>×</button></div><label>Email address<input type="email" required value={authEmail} onChange={e=>setAuthEmail(e.target.value)} placeholder="you@example.com"/></label><label>Password<input type="password" required minLength="6" value={authPassword} onChange={e=>setAuthPassword(e.target.value)} placeholder="At least 6 characters"/></label><button className="sr-submit" type="submit" disabled={busy}>{busy?"Please wait…":authMode==="signin"?"Sign in":"Create account"}</button><button type="button" className="sr-google" onClick={googleSignIn}>Continue with Google</button><p className="sr-auth-switch">{authMode==="signin"?"New to MEA BOKO?":"Already have an account?"} <button type="button" onClick={()=>setAuthMode(authMode==="signin"?"signup":"signin")}>{authMode==="signin"?"Create account":"Sign in"}</button></p></form></div>}
   </div>;
 }
