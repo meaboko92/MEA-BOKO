@@ -47,11 +47,11 @@ function App() {
         <span className="tag">PLANNED</span>
       </section>
       <section id="modules" className="modules">
-        <div className="section-heading"><div><p className="eyebrow">THE ECOSYSTEM</p><h2>Platform modules</h2></div><span>11 starter modules</span></div>
+        <div className="section-heading"><div><p className="eyebrow">THE ECOSYSTEM</p><h2>Platform modules</h2></div><span>12 starter modules</span></div>
         <div className="module-grid">{modules.map(([name, desc, type], i) => <article className="module" key={name}>
           <div className="module-top"><span className="module-num">{String(i+1).padStart(2,"0")}</span><span className="module-type">{type}</span></div>
           <h3>{name}</h3><p>{desc}</p>
-          {name === "MEA SELL & RENT" ? <a className="module-open" href="#sell-rent">OPEN MARKETPLACE →</a> : name === "MEA BOKO AGREEMENTS" ? <a className="module-open" href="#agreement">OPEN AGREEMENT FORM →</a> : <span className="module-foot">FOUNDATION DIRECTORY <b>↗</b></span>}
+          {name === "MEA SELL & RENT" ? <a className="module-open" href="#sell-rent">OPEN MARKETPLACE →</a> : name === "MEA BOKO AGREEMENTS" ? <a className="module-open" href="#agreement">OPEN AGREEMENT FORM →</a> : name === "MEA BOKO COFFEE" ? <a className="module-open" href="https://meaboko92.github.io/COFDEE-MARKET-ETHIOPIA-/" target="_blank" rel="noreferrer">OPEN COFFEE MARKET →</a> : <span className="module-foot">FOUNDATION DIRECTORY <b>↗</b></span>}
         </article>)}</div>
       </section>
       <GlobalServiceFinder />
