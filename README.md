@@ -14,7 +14,7 @@ Connect this repository (`meaboko92/MEA-BOKO`) to Cloudflare Pages using Git int
 - Production branch: `main`
 - Build command: `npm run build`
 - Build output directory: `dist`
-- Root directory: `/`
+- Root directory: leave blank (use the repository root)
 
 The Vite config uses `/` for Cloudflare Pages and retains `/MEA-BOKO/` when building in GitHub Actions for GitHub Pages. Once Git integration is connected, pushes to `main` trigger deployments automatically.
 
