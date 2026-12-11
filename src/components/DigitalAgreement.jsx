@@ -222,12 +222,10 @@ export default function DigitalAgreement() {
         <p>Each party should read the complete agreement before entering their name as a signature.</p>
         <label className="mb-check"><input type="checkbox" checked={acceptedA} onChange={(e) => setAcceptedA(e.target.checked)} />
           First party confirms they reviewed and agree to the terms shown in this draft.</label>
-        {field("First party typed signature (full name)", "unusedA", "")}
         <input aria-label="First party typed signature" value={signatureA} onChange={(e) => setSignatureA(e.target.value)} placeholder="Type full legal name" />
         <label className="mb-check"><input type="checkbox" checked={acceptedB} onChange={(e) => setAcceptedB(e.target.checked)} />
           Second party confirms they reviewed and agree to the terms shown in this draft.</label>
         <input aria-label="Second party typed signature" value={signatureB} onChange={(e) => setSignatureB(e.target.value)} placeholder="Type full legal name" />
-        {field("Witness name (optional)", "unusedWitness", "")}
         <input aria-label="Witness name" value={witness} onChange={(e) => setWitness(e.target.value)} placeholder="Witness full name" />
         <div className="mb-actions" style={{marginTop:16}}>
           <button className="mb-btn secondary" type="button" onClick={() => setStage("preview")}>Review agreement</button>
