@@ -6,6 +6,7 @@ React + Vite starter for the MEA BOKO modular platform.
 - Node.js 20+
 - `npm install`
 - Copy `.env.example` to `.env` and configure a **dedicated MEA BOKO backend**.
+- Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in local and Cloudflare build environments. Use only the publishable key in browser builds; never expose a service-role/secret key.
 - `npm run dev`
 - `npm run build`
 
@@ -29,4 +30,4 @@ GitHub Pages remains supported separately by the existing Actions workflow. It u
 - MEA BOKO Coffee Ethiopia stays independent, with its own repository and database. Do not merge this Super App project into the Coffee app or apply migrations to its database.
 - Never commit credentials. Authentication, database policies, admin permissions, AI execution, payments, mobile packaging and production deployment require further implementation and security review.
 
-This is a foundation scaffold, not a production-ready application.
+The Digital Agreement module currently saves private drafts for the signed-in owner and records append-only draft activity. Its signature pads remain local draft inputs only; identity verification, authenticated multi-party signing, signed-PDF generation and legal enforceability are not implemented. An adult authorized representative and qualified local legal review are required before any real contract signing.\n\nThis is a foundation scaffold, not a production-ready application.
