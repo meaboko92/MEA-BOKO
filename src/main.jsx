@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import GlobalServiceFinder from "./GlobalServiceFinder.jsx";
 import SellRent from "./SellRent.jsx";
+import DigitalAgreement from "./components/DigitalAgreement.jsx";
 import "./styles.css";
 
 const modules = [
@@ -15,17 +16,19 @@ const modules = [
   ["MEA SELL & RENT", "Property, vehicles and equipment listings", "Marketplace"],
   ["MEA MINING", "Mining opportunities and industry directory", "Industry"],
   ["MEA CREATOR", "Creator, podcast and promotion tools", "Media"],
-  ["MEA BOKO COFFEE", "Independent COFDEE coffee marketplace", "Independent"]
+  ["MEA BOKO COFFEE", "Independent COFDEE coffee marketplace", "Independent"],
+  ["MEA BOKO AGREEMENTS", "Tri-party digital agreements for buying, selling, rental and brokerage", "Business Tools"]
 ];
 
 function App() {
-  const [sellRent, setSellRent] = useState(window.location.hash === "#sell-rent");
+  const [route, setRoute] = useState(window.location.hash.slice(1));
   useEffect(() => {
-    const syncRoute = () => setSellRent(window.location.hash === "#sell-rent");
+    const syncRoute = () => setRoute(window.location.hash.slice(1));
     window.addEventListener("hashchange", syncRoute);
     return () => window.removeEventListener("hashchange", syncRoute);
   }, []);
-  if (sellRent) return <SellRent onBack={() => { window.location.hash = "modules"; setSellRent(false); }} />;
+  if (route === "sell-rent") return <SellRent onBack={() => { window.location.hash = "modules"; setRoute("modules"); }} />;
+  if (route === "agreement") return <DigitalAgreement />;
 
   return <div className="shell">
     <header className="topbar">
@@ -48,7 +51,7 @@ function App() {
         <div className="module-grid">{modules.map(([name, desc, type], i) => <article className="module" key={name}>
           <div className="module-top"><span className="module-num">{String(i+1).padStart(2,"0")}</span><span className="module-type">{type}</span></div>
           <h3>{name}</h3><p>{desc}</p>
-          {name === "MEA SELL & RENT" ? <a className="module-open" href="#sell-rent">OPEN MARKETPLACE →</a> : <span className="module-foot">FOUNDATION DIRECTORY <b>↗</b></span>}
+          {name === "MEA SELL & RENT" ? <a className="module-open" href="#sell-rent">OPEN MARKETPLACE →</a> : name === "MEA BOKO AGREEMENTS" ? <a className="module-open" href="#agreement">OPEN AGREEMENT FORM →</a> : <span className="module-foot">FOUNDATION DIRECTORY <b>↗</b></span>}
         </article>)}</div>
       </section>
       <GlobalServiceFinder />
