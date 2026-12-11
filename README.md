@@ -9,14 +9,19 @@ React + Vite starter for the MEA BOKO modular platform.
 - `npm run dev`
 - `npm run build`
 
-## Cloudflare Pages deployment
-Connect this repository (`meaboko92/MEA-BOKO`) to Cloudflare Pages using Git integration:
-- Production branch: `main`
-- Build command: `npm run build`
-- Build output directory: `dist`
-- Root directory: leave blank (use the repository root)
+## Cloudflare deployment
 
-The Vite config uses `/` for Cloudflare Pages and retains `/MEA-BOKO/` when building in GitHub Actions for GitHub Pages. Once Git integration is connected, pushes to `main` trigger deployments automatically.
+This repository supports deployment as a Cloudflare Worker serving Vite-built static assets. The root-level `wrangler.jsonc` points Wrangler at `./dist` and enables single-page-app fallback for client-side routes.
+
+For the Cloudflare Workers Builds project connected to this repository, configure:
+- Production branch: `main`
+- Root directory: repository root (blank or `/`)
+- Build command: `npm run build`
+- Deploy command: `npx wrangler deploy`
+
+Do not leave the build command as `None`. Do not use `wrangler deploy` without first building the Vite output. The Wrangler config's `name` must match the intended Cloudflare Worker name; if the existing Worker has a different name, update `name` in `wrangler.jsonc` to that exact Worker name before deploying.
+
+GitHub Pages remains supported separately by the existing Actions workflow. It uses the `/MEA-BOKO/` Vite base path when running in GitHub Actions; Cloudflare uses the site root.
 
 ## Architecture guardrails
 - MEA BOKO SUPER AI is the planned central intelligence layer.
