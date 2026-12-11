@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import "./styles.css";
 import GlobalServiceFinder from "./GlobalServiceFinder.jsx";
+import SellRent from "./SellRent.jsx";
+import "./styles.css";
 
 const modules = [
   ["MEA GEBERE", "Small farmers, agricultural products and finance discovery", "Agriculture"],
@@ -18,6 +19,14 @@ const modules = [
 ];
 
 function App() {
+  const [sellRent, setSellRent] = useState(window.location.hash === "#sell-rent");
+  useEffect(() => {
+    const syncRoute = () => setSellRent(window.location.hash === "#sell-rent");
+    window.addEventListener("hashchange", syncRoute);
+    return () => window.removeEventListener("hashchange", syncRoute);
+  }, []);
+  if (sellRent) return <SellRent onBack={() => { window.location.hash = "modules"; setSellRent(false); }} />;
+
   return <div className="shell">
     <header className="topbar">
       <a className="brand" href="#"><span className="brand-mark">MB</span><span>MEA BOKO<small>SUPER APP</small></span></a>
@@ -38,7 +47,8 @@ function App() {
         <div className="section-heading"><div><p className="eyebrow">THE ECOSYSTEM</p><h2>Platform modules</h2></div><span>11 starter modules</span></div>
         <div className="module-grid">{modules.map(([name, desc, type], i) => <article className="module" key={name}>
           <div className="module-top"><span className="module-num">{String(i+1).padStart(2,"0")}</span><span className="module-type">{type}</span></div>
-          <h3>{name}</h3><p>{desc}</p><span className="module-foot">FOUNDATION DIRECTORY <b>↗</b></span>
+          <h3>{name}</h3><p>{desc}</p>
+          {name === "MEA SELL & RENT" ? <a className="module-open" href="#sell-rent">OPEN MARKETPLACE →</a> : <span className="module-foot">FOUNDATION DIRECTORY <b>↗</b></span>}
         </article>)}</div>
       </section>
       <GlobalServiceFinder />
