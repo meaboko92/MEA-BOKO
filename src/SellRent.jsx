@@ -30,7 +30,7 @@ export default function SellRent({ onBack }) {
   async function loadListings() {
     if (!supabase) return;
     const { data, error } = await supabase.from("sell_rent_listings")
-      .select("id,title,category,offer_type,price_etb,price_period,city,description,contact_phone,status,created_at")
+      .select("id,seller_id,title,category,offer_type,price_etb,price_period,city,description,contact_phone,status,created_at")
       .order("created_at", { ascending: false });
     if (error) setNotice("Marketplace database is not ready yet. Apply the Sell & Rent migration in the MEA BOKO Super App Supabase project.");
     else {
