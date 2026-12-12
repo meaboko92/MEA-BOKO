@@ -101,7 +101,7 @@ Deno.serve(async (req: Request) => {
       )
       .map((item: any) => ({
         role: item.role,
-        content: [{ type: "input_text", text: item.content.slice(0, 4000) }],
+        content: item.content.slice(0, 4000),
       }));
 
     if (!messages.length || messages[messages.length - 1].role !== "user") {
