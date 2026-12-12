@@ -58,8 +58,12 @@ export default function SuperAIPhotoStudio({ onBack }) {
     let alive = true;
     supabase.auth.getSession().then(({ data }) => { if (alive) setSession(data.session); });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => setSession(nextSession));
-    return () => { alive = false; listener.subscription.unsubscribe(); previews.forEach(p => URL.revokeObjectURL(p.url)); };
+    return () => { alive = false; listener.subscription.unsubscribe(); };
   }, []);
+
+  useEffect(() => {
+    return () => { previews.forEach((preview) => URL.revokeObjectURL(preview.url)); };
+  }, [previews]);
 
   async function signIn(event) {
     event.preventDefault();
