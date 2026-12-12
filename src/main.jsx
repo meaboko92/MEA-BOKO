@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import GlobalServiceFinder from "./GlobalServiceFinder.jsx";
 import SellRent from "./SellRent.jsx";
 import DigitalAgreement from "./components/DigitalAgreement.jsx";
+import SuperAIChat from "./SuperAIChat.jsx";
 import "./styles.css";
 
 const modules = [
@@ -43,9 +44,10 @@ function App() {
         <div className="hero-actions"><a className="primary" href="#modules">Explore modules</a><a className="secondary" href="https://github.com/meaboko92/MEA-BOKO">GitHub repository ↗</a></div>
       </section>
       <section className="ai-panel">
-        <div className="ai-icon">✦</div><div><p className="eyebrow">CENTRAL INTELLIGENCE</p><h2>MEA BOKO SUPER AI</h2><p>One central AI coordinating specialist agents across the platform. AI connections are not activated in this foundation build.</p></div>
-        <span className="tag">PLANNED</span>
+        <div className="ai-icon">✦</div><div><p className="eyebrow">CENTRAL INTELLIGENCE</p><h2>MEA BOKO SUPER AI</h2><p>One central AI coordinating specialist departments across the platform. Sign in below to start a secure AI conversation.</p></div>
+        <span className="tag">OPENAI API</span>
       </section>
+      <SuperAIChat />
       <section id="modules" className="modules">
         <div className="section-heading"><div><p className="eyebrow">THE ECOSYSTEM</p><h2>Platform modules</h2></div><span>12 starter modules</span></div>
         <div className="module-grid">{modules.map(([name, desc, type], i) => <article className="module" key={name}>
