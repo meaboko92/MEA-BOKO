@@ -43,8 +43,8 @@ function App() {
         <div className="hero-actions"><a className="primary" href="#modules">Explore modules</a><a className="secondary" href="https://github.com/meaboko92/MEA-BOKO">GitHub repository ↗</a></div>
       </section>
       <section className="ai-panel">
-        <div className="ai-icon">✦</div><div><p className="eyebrow">CENTRAL INTELLIGENCE</p><h2>MEA BOKO SUPER AI</h2><p>One central AI coordinating specialist agents across the platform. AI connections are not activated in this foundation build.</p></div>
-        <span className="tag">PLANNED</span>
+        <div className="ai-icon">✦</div><div><p className="eyebrow">CENTRAL INTELLIGENCE</p><h2>MEA BOKO SUPER AI</h2><p>Your central AI is available through the connected Telegram bot. Website chat is being connected separately.</p><a className="telegram-cta" href="https://t.me/KIdbrokerage_bot" target="_blank" rel="noreferrer">CHAT WITH MEA BOKO AI ON TELEGRAM ↗</a></div>
+        <span className="tag">TELEGRAM ACTIVE</span>
       </section>
       <section id="modules" className="modules">
         <div className="section-heading"><div><p className="eyebrow">THE ECOSYSTEM</p><h2>Platform modules</h2></div><span>12 starter modules</span></div>
