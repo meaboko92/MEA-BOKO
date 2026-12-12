@@ -20,7 +20,7 @@ const modules = [
 
 
 function CentralAssistant() {
-  const endpoint = import.meta.env.VITE_MEABOKO_AI_WEBHOOK_URL;
+  const endpoint = import.meta.env.VITE_MEABOKO_AI_PROXY_URL;
   const [message, setMessage] = useState("");
   const [reply, setReply] = useState("");
   const [busy, setBusy] = useState(false);
