@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "mea-boko-super-app",
+  "name": "mea-boko",
   "compatibility_date": "2026-12-11",
   "assets": {
     "directory": "./dist",
