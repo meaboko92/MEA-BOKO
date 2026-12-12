@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import GlobalServiceFinder from "./GlobalServiceFinder.jsx";
 import SellRent from "./SellRent.jsx";
 import DigitalAgreement from "./components/DigitalAgreement.jsx";
+import SuperAIPhotoStudio from "./SuperAIPhotoStudio.jsx";
 import "./styles.css";
 
 const modules = [
@@ -17,7 +18,8 @@ const modules = [
   ["MEA MINING", "Mining opportunities and industry directory", "Industry"],
   ["MEA CREATOR", "Creator, podcast and promotion tools", "Media"],
   ["MEA BOKO COFFEE", "Independent COFDEE coffee marketplace", "Independent"],
-  ["MEA BOKO AGREEMENTS", "Tri-party digital agreements for buying, selling, rental and brokerage", "Business Tools"]
+  ["MEA BOKO AGREEMENTS", "Tri-party digital agreements for buying, selling, rental and brokerage", "Business Tools"],
+  ["MEA BOKO SUPER AI", "Photo-to-product drafts for every Super App department", "AI"]
 ];
 
 function App() {
@@ -29,6 +31,7 @@ function App() {
   }, []);
   if (route === "sell-rent") return <SellRent onBack={() => { window.location.hash = "modules"; setRoute("modules"); }} />;
   if (route === "agreement") return <DigitalAgreement />;
+  if (route === "photo-studio") return <SuperAIPhotoStudio onBack={() => { window.location.hash = "modules"; setRoute("modules"); }} />;
 
   return <div className="shell">
     <header className="topbar">
@@ -43,15 +46,15 @@ function App() {
         <div className="hero-actions"><a className="primary" href="#modules">Explore modules</a><a className="secondary" href="https://github.com/meaboko92/MEA-BOKO">GitHub repository ↗</a></div>
       </section>
       <section className="ai-panel">
-        <div className="ai-icon">✦</div><div><p className="eyebrow">CENTRAL INTELLIGENCE</p><h2>MEA BOKO SUPER AI</h2><p>One central AI coordinating specialist agents across the platform. AI connections are not activated in this foundation build.</p></div>
-        <span className="tag">PLANNED</span>
+        <div className="ai-icon">✦</div><div><p className="eyebrow">CENTRAL INTELLIGENCE</p><h2>MEA BOKO SUPER AI</h2><p>One central intelligence layer for the platform. The shared photo-to-product service is connected; AI analysis activates after the administrator configures the secure provider key.</p></div>
+        <span className="tag">SETUP</span>
       </section>
       <section id="modules" className="modules">
-        <div className="section-heading"><div><p className="eyebrow">THE ECOSYSTEM</p><h2>Platform modules</h2></div><span>12 starter modules</span></div>
+        <div className="section-heading"><div><p className="eyebrow">THE ECOSYSTEM</p><h2>Platform modules</h2></div><span>13 starter modules</span></div>
         <div className="module-grid">{modules.map(([name, desc, type], i) => <article className="module" key={name}>
           <div className="module-top"><span className="module-num">{String(i+1).padStart(2,"0")}</span><span className="module-type">{type}</span></div>
           <h3>{name}</h3><p>{desc}</p>
-          {name === "MEA SELL & RENT" ? <a className="module-open" href="#sell-rent">OPEN MARKETPLACE →</a> : name === "MEA BOKO AGREEMENTS" ? <a className="module-open" href="#agreement">OPEN AGREEMENT FORM →</a> : name === "MEA BOKO COFFEE" ? <a className="module-open" href="https://meaboko92.github.io/COFDEE-MARKET-ETHIOPIA-/" target="_blank" rel="noreferrer">OPEN COFFEE MARKET →</a> : <span className="module-foot">FOUNDATION DIRECTORY <b>↗</b></span>}
+          {name === "MEA SELL & RENT" ? <a className="module-open" href="#sell-rent">OPEN MARKETPLACE →</a> : name === "MEA BOKO AGREEMENTS" ? <a className="module-open" href="#agreement">OPEN AGREEMENT FORM →</a> : name === "MEA BOKO COFFEE" ? <a className="module-open" href="https://meaboko92.github.io/COFDEE-MARKET-ETHIOPIA-/" target="_blank" rel="noreferrer">OPEN COFFEE MARKET →</a> : name === "MEA BOKO SUPER AI" ? <a className="module-open" href="#photo-studio">OPEN PHOTO STUDIO →</a> : <span className="module-foot">FOUNDATION DIRECTORY <b>↗</b></span>}
         </article>)}</div>
       </section>
       <GlobalServiceFinder />
