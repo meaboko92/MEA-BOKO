@@ -1,0 +1,22 @@
+.super-ai{margin:-48px 0 70px;background:#fff;border:1px solid #dfe8eb;border-radius:16px;padding:26px;box-shadow:0 14px 34px #092d460b}
+.super-ai-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+.super-ai-head h2{font:800 25px Manrope,sans-serif;color:#092d46;margin:0 0 6px;letter-spacing:-.04em}
+.super-ai-head p:not(.eyebrow){font-size:13px;color:#6c8089;margin:0}
+.super-ai-signout,.super-ai-auth button,.super-ai-compose button{border:0;border-radius:8px;padding:11px 16px;background:#092d46;color:#fff;font:700 12px 'DM Sans',sans-serif;cursor:pointer}
+.super-ai-signout{background:#edf3f4;color:#244656}
+.super-ai-auth{max-width:430px;display:grid;gap:12px}
+.super-ai-auth-title{font:700 16px Manrope;color:#17394b}
+.super-ai-auth label{display:grid;gap:6px;font-size:11px;font-weight:700;color:#526d79}
+.super-ai-auth input,.super-ai-compose textarea{width:100%;border:1px solid #d5e1e5;border-radius:8px;padding:12px;font:13px 'DM Sans',sans-serif;color:#17394b;background:#fbfdfd}
+.super-ai-auth .super-ai-switch{background:transparent;color:#16836c;padding:6px;text-align:left}
+.super-ai-chat{max-height:390px;overflow-y:auto;display:grid;gap:12px;padding:14px;background:#f4f7f8;border-radius:12px}
+.super-ai-message{max-width:88%;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid #e2eaed}
+.super-ai-message.user{justify-self:end;background:#e8f3ef;border-color:#d4e8df}
+.super-ai-message span{font-size:9px;letter-spacing:.12em;font-weight:800;color:#9a7627}
+.super-ai-message p{white-space:pre-wrap;font-size:13px;line-height:1.65;color:#294654;margin:5px 0 0}
+.super-ai-compose{display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px;margin-top:12px}
+.super-ai-compose textarea{resize:vertical;min-height:48px}
+.super-ai-compose button:disabled,.super-ai-auth button:disabled{opacity:.55;cursor:not-allowed}
+.super-ai-notice{font-size:12px;color:#a34e37;margin:10px 0 0}
+.super-ai-foot{font-size:10px;color:#87979e;line-height:1.5;margin:12px 0 0}
+@media(max-width:600px){.super-ai{padding:18px;margin:-30px 0 54px}.super-ai-head h2{font-size:21px}.super-ai-message{max-width:96%}.super-ai-compose{grid-template-columns:1fr}.super-ai-compose button{justify-self:end}}
