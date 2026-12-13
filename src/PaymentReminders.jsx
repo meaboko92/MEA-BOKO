@@ -2,7 +2,7 @@ import React,{useEffect,useMemo,useState} from "react";
 import {supabase} from "./lib/supabase.js";
 import "./payment-reminders.css";
 
-const dayISO=d=>{const x=new Date(d);return new Date(x.getFullYear(),x.getMonth(),x.getDate()).toISOString().slice(0,10);};
+const dayISO=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");};
 const stageFor=days=>days<=0?"due_today":days<=7?"overdue_1_7":days<=30?"overdue_8_30":"overdue_31_plus";
 const stageLabel=s=>({due_today:"Due today",overdue_1_7:"1–7 days overdue",overdue_8_30:"8–30 days overdue",overdue_31_plus:"Over 30 days overdue"}[s]||s);
 const money=(n,c)=>Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+" "+(c||"ETB");
@@ -16,7 +16,7 @@ export default function PaymentReminders({onBack}){
  async function refresh(user){
   if(!user){setDocs([]);setReminders([]);return;}
   const [d,r]=await Promise.all([
-   supabase.from("product_inventory_documents").select("*,product_business_parties(display_name,email,phone),product_inventory_payments(amount)").eq("status","confirmed").order("created_at",{ascending:false}).limit(500),
+   supabase.from("product_inventory_documents").select("*,product_business_parties(display_name,contact_name,email,phone),product_inventory_payments(amount)").eq("status","confirmed").order("created_at",{ascending:false}).limit(500),
    supabase.from("product_payment_reminders").select("*").order("created_at",{ascending:false}).limit(300)
   ]);
   if(d.error||r.error){setNotice("Reminder workspace could not load: "+(d.error?.message||r.error?.message));return;}
