@@ -10,6 +10,7 @@ const DEPARTMENTS = [
  ["sell_rent","Sell & Rent","Property, vehicles and machinery"],["mining","Mining","Gemstones and mining directory"],
  ["creator","Creator & Media","Creative services"],["shopping","Shopping","Retail and local shops"],
  ["global_trade","Global Trade","Exporters, importers and trade intelligence"],["social_media","Social Media","Pages, channels and approval queue"],
+ ["translator","Language Translator AI","Multilingual translation and language detection"],
  ["coffee","Coffee / COFDEE","Independent specialist coffee marketplace"]
 ];
 const MODULES=[["Sell & Rent listings","sell_rent_listings"],["Social media posts","social_posts"],["Social accounts","social_accounts"],["Channel requests","social_channel_requests"],["Agreements","agreements"],["AI product intakes","super_ai_photo_intakes"]];
