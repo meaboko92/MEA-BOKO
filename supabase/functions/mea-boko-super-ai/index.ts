@@ -78,10 +78,12 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Please sign in to use MEA BOKO SUPER AI." }, 401);
   }
   if (!supabaseUrl || !publishableKey) {
+    console.error("MEA BOKO SUPER AI configuration error: Supabase URL or publishable key is missing.");
     return json({ error: "The Super App authentication service is not configured." }, 503);
   }
   if (!openaiKey) {
-    return json({ error: "The OpenAI API key is not configured for this project." }, 503);
+    console.error("MEA BOKO SUPER AI configuration error: OPENAI_API_KEY is missing.");
+    return json({ error: "The AI service key is not configured. Ask the project administrator to check the server secret." }, 503);
   }
 
   try {
@@ -128,10 +130,10 @@ Deno.serve(async (req: Request) => {
     try { result = raw ? JSON.parse(raw) : {}; } catch { /* handled below */ }
 
     if (!upstream.ok) {
-      const code = result?.error?.code || "unknown";
+      const code = result?.error?.code || result?.error?.type || "unknown";
       console.error("MEA BOKO SUPER AI provider error", { status: upstream.status, code });
-      if (upstream.status === 401) return json({ error: "The OpenAI API credential needs administrator attention." }, 503);
-      if (upstream.status === 429) return json({ error: "The AI service is rate-limited or has reached its available usage. Try again later." }, 503);
+      if (upstream.status === 401) return json({ error: "The AI service credential was rejected. Ask the project administrator to verify the server secret." }, 503);
+      if (upstream.status === 429) return json({ error: "The AI service is rate-limited or unavailable for this account. Try again later." }, 503);
       return json({ error: "The AI service could not complete this request. Please try again." }, 502);
     }
 
