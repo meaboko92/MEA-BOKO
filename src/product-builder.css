@@ -33,3 +33,22 @@
 .pb-party-detail .pb-financial-currency{padding:10px 0;border-bottom:1px solid #e7eef0}
 .pb-party-detail .pb-stock-cards{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
 @media(max-width:760px){.pb-party-layout{grid-template-columns:1fr}.pb-party-card{align-items:flex-start}.pb-party-detail .pb-stock-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.pb-party-statement-filters{align-items:end;padding:14px 0;border-top:1px solid #e4ecef;border-bottom:1px solid #e4ecef}
+.pb-party-statement-filters button:last-child{background:#173f50;color:#fff;border-color:#173f50}
+.pb-party-statement-print{display:none}
+.pb-statement-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:10px}
+.pb-statement-table th,.pb-statement-table td{border:1px solid #dce5e8;padding:7px;text-align:left}
+.pb-statement-table th{background:#f2f6f7}
+.pb-statement-footnote{font-size:10px;color:#617985;margin-top:18px}
+@media print{
+ body.pb-print-party-statement *{visibility:hidden!important}
+ body.pb-print-party-statement .pb-party-statement-print,
+ body.pb-print-party-statement .pb-party-statement-print *{visibility:visible!important}
+ body.pb-print-party-statement .pb-party-statement-print{display:block!important;position:absolute;inset:0;width:100%;padding:22px;background:#fff;color:#172d39;font-size:11px}
+ body.pb-print-party-statement .pb-party-statement-print h1{font-size:22px;margin-bottom:8px}
+ body.pb-print-party-statement .pb-party-statement-print h2{font-size:17px;margin:8px 0}
+ body.pb-print-party-statement .pb-party-statement-print h3{font-size:13px;margin:14px 0 6px}
+ body.pb-print-party-statement .pb-party-statement-print p{font-size:10px;line-height:1.5}
+ body.pb-print-party-statement .pb-statement-table{font-size:9px}
+}
