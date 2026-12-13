@@ -19,7 +19,7 @@ const modules = [
   ["MEA CREATOR", "Creator, podcast and promotion tools", "Media"],
   ["MEA BOKO COFFEE", "Independent COFDEE coffee marketplace", "Independent"],
   ["MEA BOKO AGREEMENTS", "Tri-party digital agreements for buying, selling, rental and brokerage", "Business Tools"],
-  ["MEA BOKO SOCIAL", "AI-assisted social pages, channels, content and approval workflows", "Social Media"]
+  ["SOCIAL MEDIA DEPARTMENT", "Page, channel, bot, content and publishing operations managed by MEA BOKO SUPER AI", "SUPER AI Department"]
 ];
 
 function App() {
@@ -46,7 +46,7 @@ function App() {
         <div className="hero-actions"><a className="primary" href="#modules">Explore modules</a><a className="secondary" href="https://github.com/meaboko92/MEA-BOKO">GitHub repository ↗</a></div>
       </section>
       <section className="ai-panel">
-        <div className="ai-icon">✦</div><div><p className="eyebrow">CENTRAL INTELLIGENCE</p><h2>MEA BOKO SUPER AI</h2><p>Your central AI is available through the connected Telegram bot. Website chat is being connected separately.</p><a className="telegram-cta" href="https://t.me/KIdbrokerage_bot" target="_blank" rel="noreferrer">CHAT WITH MEA BOKO AI ON TELEGRAM ↗</a></div>
+        <div className="ai-icon">✦</div><div><p className="eyebrow">CENTRAL INTELLIGENCE</p><h2>MEA BOKO SUPER AI</h2><p>Your central AI is available through the connected Telegram bot. Website chat is being connected separately.</p><div className="ai-department-actions"><a className="telegram-cta" href="https://t.me/KIdbrokerage_bot" target="_blank" rel="noreferrer">CHAT WITH MEA BOKO AI ON TELEGRAM ↗</a><a className="telegram-cta" href="#social-media">OPEN SOCIAL MEDIA DEPARTMENT ↗</a></div></div>
         <span className="tag">TELEGRAM ACTIVE</span>
       </section>
       <section id="modules" className="modules">
@@ -54,7 +54,7 @@ function App() {
         <div className="module-grid">{modules.map(([name, desc, type], i) => <article className="module" key={name}>
           <div className="module-top"><span className="module-num">{String(i+1).padStart(2,"0")}</span><span className="module-type">{type}</span></div>
           <h3>{name}</h3><p>{desc}</p>
-          {name === "MEA SELL & RENT" ? <a className="module-open" href="#sell-rent">OPEN MARKETPLACE →</a> : name === "MEA BOKO AGREEMENTS" ? <a className="module-open" href="#agreement">OPEN AGREEMENT FORM →</a> : name === "MEA BOKO SOCIAL" ? <a className="module-open" href="#social-media">OPEN SOCIAL CONTROL CENTER →</a> : name === "MEA BOKO COFFEE" ? <a className="module-open" href="https://meaboko92.github.io/COFDEE-MARKET-ETHIOPIA-/" target="_blank" rel="noreferrer">OPEN COFFEE MARKET →</a> : <span className="module-foot">FOUNDATION DIRECTORY <b>↗</b></span>}
+          {name === "MEA SELL & RENT" ? <a className="module-open" href="#sell-rent">OPEN MARKETPLACE →</a> : name === "MEA BOKO AGREEMENTS" ? <a className="module-open" href="#agreement">OPEN AGREEMENT FORM →</a> : name === "SOCIAL MEDIA DEPARTMENT" ? <a className="module-open" href="#social-media">OPEN SUPER AI DEPARTMENT →</a> : name === "MEA BOKO COFFEE" ? <a className="module-open" href="https://meaboko92.github.io/COFDEE-MARKET-ETHIOPIA-/" target="_blank" rel="noreferrer">OPEN COFFEE MARKET →</a> : <span className="module-foot">FOUNDATION DIRECTORY <b>↗</b></span>}
         </article>)}</div>
       </section>
       <GlobalServiceFinder />
