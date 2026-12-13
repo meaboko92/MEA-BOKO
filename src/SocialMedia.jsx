@@ -20,6 +20,8 @@ export default function SocialMedia({ onBack }) {
   const [request,setRequest] = useState({platform:"facebook",channel_type:"page_or_channel",requested_name:"",purpose:""});
   const [tab,setTab] = useState("overview");
   const [queueFilter,setQueueFilter] = useState("all");
+  const [outbox,setOutbox] = useState(null);
+  const [outboxNotice,setOutboxNotice] = useState("");
   const [notice,setNotice] = useState("Sign in to manage your social workspace.");
   const [busy,setBusy] = useState(false);
   const [isAdmin,setIsAdmin] = useState(false);
@@ -60,6 +62,23 @@ export default function SocialMedia({ onBack }) {
     approved:posts.filter(p=>["approved","scheduled"].includes(p.status)).length,
     published:posts.filter(p=>p.status==="published").length
   }),[posts]);
+
+
+  async function refreshOutbox() {
+    if (!session?.user || !isAdmin) return;
+    setOutboxNotice("Checking private approval outbox…");
+    const {data,error}=await supabase.functions.invoke("social-approval-status");
+    if (error) {
+      setOutboxNotice("Outbox status unavailable. Confirm administrator access and try again.");
+      return;
+    }
+    setOutbox(data || null);
+    setOutboxNotice("");
+  }
+
+  useEffect(()=>{
+    if (tab==="queue" && isAdmin && session?.user) refreshOutbox();
+  },[tab,isAdmin,session?.user?.id]);
 
   async function authenticate(e) {
     e.preventDefault(); setBusy(true);
@@ -138,7 +157,7 @@ export default function SocialMedia({ onBack }) {
         <div className="sm-columns"><article className="sm-panel"><h3>Connected platforms</h3><p>Platform authorization is managed through approved provider connections. No social credentials are stored in this app.</p><div className="sm-platform-list">{PLATFORMS.map(([key,name])=><div key={key}><span>{name}</span><small>{accounts.some(a=>a.platform===key && a.connection_status==="connected")?"Connected":"Not verified"}</small></div>)}</div><button className="sm-outline" onClick={()=>setTab("accounts")}>Manage connections</button></article><article className="sm-panel"><h3>Approval-first publishing</h3><ol><li>Create content and choose target platforms.</li><li>Submit it to the approval queue.</li><li>An authorized administrator reviews and approves.</li><li>Publishing is enabled only after provider authorization is configured.</li></ol><span className="sm-note">Automatic publishing is disabled by design.</span></article></div>
       </section>}
       {tab==="compose" && <section className="sm-content"><div className="sm-heading"><div><p className="sm-kicker">CONTENT STUDIO</p><h2>Create a social post</h2></div></div><form className="sm-form" onSubmit={savePost}><label>Post title (optional)<input value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="Campaign or post title"/></label><label>Post content<textarea required rows="6" value={form.body} onChange={e=>setForm({...form,body:e.target.value})} placeholder="Write your post. AI-assisted copy can be added in the next integration stage."/></label><label>Media URL (optional)<input type="url" value={form.media_url} onChange={e=>setForm({...form,media_url:e.target.value})} placeholder="https://..."/></label><fieldset><legend>Choose platforms</legend><div className="sm-checks">{PLATFORMS.map(([key,name])=><label key={key}><input type="checkbox" checked={form.platform_targets.includes(key)} onChange={()=>togglePlatform(key)}/>{name}</label>)}</div></fieldset><button disabled={busy}>{busy?"Submitting…":"Submit for administrator approval"}</button><p className="sm-note">Submitting creates a pending draft only. It does not publish or schedule anything.</p></form></section>}
-      {tab==="queue" && <section className="sm-content"><div className="sm-heading"><div><p className="sm-kicker">REVIEW WORKFLOW</p><h2>{isAdmin?"Administrator approval queue":"Your submitted content"}</h2></div><button className="sm-outline" onClick={()=>refresh(session.user)}>↻ Refresh queue</button></div>
+      {tab==="queue" && <section className="sm-content"><div className="sm-heading"><div><p className="sm-kicker">REVIEW WORKFLOW</p><h2>{isAdmin?"Administrator approval queue":"Your submitted content"}</h2></div><button className="sm-outline" onClick={()=>{refresh(session.user);refreshOutbox();}}>↻ Refresh queue</button></div>
         {isAdmin && <div className="sm-dispatch-hold"><div><strong>Approval dispatch: PAUSED</strong><p>Supabase records approved Facebook events in a private outbox. The Make intake scenario is inactive because the Free plan is already using both scenario slots. No event is being sent and no post is being published.</p></div><span className="sm-state pending_review">Dispatch disabled</span></div>}
         <div className="sm-queue-summary">{[["Pending review",posts.filter(p=>p.status==="pending_approval").length],["Approved · not published",posts.filter(p=>p.status==="approved").length],["Published",counts.published],["Returned",posts.filter(p=>p.status==="rejected").length]].map(([name,value])=><article key={name}><small>{name}</small><strong>{value}</strong></article>)}</div>
         <div className="sm-queue-filters">{[["all","All"],["pending_approval","Pending"],["approved","Approved"],["rejected","Returned"],["published","Published"]].map(([key,name])=><button key={key} className={queueFilter===key?"active":""} onClick={()=>setQueueFilter(key)}>{name}</button>)}</div>
