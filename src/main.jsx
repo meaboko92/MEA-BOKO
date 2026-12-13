@@ -4,66 +4,32 @@ import GlobalServiceFinder from "./GlobalServiceFinder.jsx";
 import SellRent from "./SellRent.jsx";
 import DigitalAgreement from "./components/DigitalAgreement.jsx";
 import SocialMedia from "./SocialMedia.jsx";
+import MasterAdmin from "./MasterAdmin.jsx";
 import "./styles.css";
 
 const modules = [
-  ["MEA GEBERE", "Small farmers, agricultural products and finance discovery", "Agriculture"],
-  ["MEA BOKO MARKET", "Buy, sell and discover business opportunities", "Commerce"],
-  ["MEA RIDE", "Mobility, delivery and logistics services", "Transport"],
-  ["MEA JOBS", "Job discovery and recruitment", "Careers"],
-  ["MEA LEARN", "Training, export education and skills", "Education"],
-  ["MEAGRAM", "Professional networking and community", "Social"],
-  ["MEAPAY", "Payment service integrations", "Finance"],
-  ["MEA SELL & RENT", "Property, vehicles and equipment listings", "Marketplace"],
-  ["MEA MINING", "Mining opportunities and industry directory", "Industry"],
-  ["MEA CREATOR", "Creator, podcast and promotion tools", "Media"],
-  ["MEA BOKO COFFEE", "Independent COFDEE coffee marketplace", "Independent"],
-  ["MEA BOKO AGREEMENTS", "Tri-party digital agreements for buying, selling, rental and brokerage", "Business Tools"],
-  ["SOCIAL MEDIA DEPARTMENT", "Page, channel, bot, content and publishing operations managed by MEA BOKO SUPER AI", "SUPER AI Department"]
+ ["MEA GEBERE","Small farmers, agricultural products and finance discovery","Agriculture"],
+ ["MEA BOKO MARKET","Buy, sell and discover business opportunities","Commerce"],
+ ["MEA RIDE","Mobility, delivery and logistics services","Transport"],
+ ["MEA JOBS","Job discovery and recruitment","Careers"],
+ ["MEA LEARN","Training, export education and skills","Education"],
+ ["MEAGRAM","Professional networking and community","Social"],
+ ["MEAPAY","Payment service integrations","Finance"],
+ ["MEA SELL & RENT","Property, vehicles and equipment listings","Marketplace"],
+ ["MEA MINING","Mining opportunities and industry directory","Industry"],
+ ["MEA CREATOR","Creator, podcast and promotion tools","Media"],
+ ["MEA BOKO COFFEE","Independent COFDEE coffee marketplace","Independent"],
+ ["MEA BOKO AGREEMENTS","Tri-party digital agreements for buying, selling, rental and brokerage","Business Tools"],
+ ["SOCIAL MEDIA DEPARTMENT","Page, channel, bot, content and publishing operations managed by MEA BOKO SUPER AI","SUPER AI Department"]
 ];
-
-function App() {
-  const [route, setRoute] = useState(window.location.hash.slice(1));
-  useEffect(() => {
-    const syncRoute = () => setRoute(window.location.hash.slice(1));
-    window.addEventListener("hashchange", syncRoute);
-    return () => window.removeEventListener("hashchange", syncRoute);
-  }, []);
-  if (route === "sell-rent") return <SellRent onBack={() => { window.location.hash = "modules"; setRoute("modules"); }} />;
-  if (route === "agreement") return <DigitalAgreement />;
-  if (route === "social-media") return <SocialMedia onBack={() => { window.location.hash = "modules"; setRoute("modules"); }} />;
-
-  return <div className="shell">
-    <header className="topbar">
-      <a className="brand" href="#"><span className="brand-mark">MB</span><span>MEA BOKO<small>SUPER APP</small></span></a>
-      <span className="status"><i /> FOUNDATION PHASE</span>
-    </header>
-    <main>
-      <section className="hero">
-        <p className="eyebrow">ONE PLATFORM · MANY SERVICES</p>
-        <h1>Business, services<br/><em>connected.</em></h1>
-        <p className="intro">A unified digital platform built in Ethiopia, designed to connect businesses, communities and services locally and globally.</p>
-        <div className="hero-actions"><a className="primary" href="#modules">Explore modules</a><a className="secondary" href="https://github.com/meaboko92/MEA-BOKO">GitHub repository ↗</a></div>
-      </section>
-      <section className="ai-panel">
-        <div className="ai-icon">✦</div><div><p className="eyebrow">CENTRAL INTELLIGENCE</p><h2>MEA BOKO SUPER AI</h2><p>Your central AI is available through the connected Telegram bot. Website chat is being connected separately.</p><div className="ai-department-actions"><a className="telegram-cta" href="https://t.me/KIdbrokerage_bot" target="_blank" rel="noreferrer">CHAT WITH MEA BOKO AI ON TELEGRAM ↗</a><a className="telegram-cta" href="#social-media">OPEN SOCIAL MEDIA DEPARTMENT ↗</a></div></div>
-        <span className="tag">TELEGRAM ACTIVE</span>
-      </section>
-      <section id="modules" className="modules">
-        <div className="section-heading"><div><p className="eyebrow">THE ECOSYSTEM</p><h2>Platform modules</h2></div><span>13 starter modules</span></div>
-        <div className="module-grid">{modules.map(([name, desc, type], i) => <article className="module" key={name}>
-          <div className="module-top"><span className="module-num">{String(i+1).padStart(2,"0")}</span><span className="module-type">{type}</span></div>
-          <h3>{name}</h3><p>{desc}</p>
-          {name === "MEA SELL & RENT" ? <a className="module-open" href="#sell-rent">OPEN MARKETPLACE →</a> : name === "MEA BOKO AGREEMENTS" ? <a className="module-open" href="#agreement">OPEN AGREEMENT FORM →</a> : name === "SOCIAL MEDIA DEPARTMENT" ? <a className="module-open" href="#social-media">OPEN SUPER AI DEPARTMENT →</a> : name === "MEA BOKO COFFEE" ? <a className="module-open" href="https://meaboko92.github.io/COFDEE-MARKET-ETHIOPIA-/" target="_blank" rel="noreferrer">OPEN COFFEE MARKET →</a> : <span className="module-foot">FOUNDATION DIRECTORY <b>↗</b></span>}
-        </article>)}</div>
-      </section>
-      <GlobalServiceFinder />
-      <section className="boundary"><strong>Independent coffee system</strong><p>COFDEE / MEA BOKO Coffee Ethiopia remains a separate application, repository and database. This app only lists it as an independent module; it does not merge or modify that system.</p></section>
-    </main>
-    <footer><span>© {new Date().getFullYear()} MEA BOKO</span><span>ETHIOPIA FIRST · BUILT FOR GLOBAL REACH</span></footer>
-  </div>;
+function App(){
+ const [route,setRoute]=useState(window.location.hash.slice(1));
+ useEffect(()=>{const sync=()=>setRoute(window.location.hash.slice(1));window.addEventListener("hashchange",sync);return()=>window.removeEventListener("hashchange",sync);},[]);
+ if(route==="sell-rent")return <SellRent onBack={()=>{window.location.hash="modules";setRoute("modules");}}/>;
+ if(route==="agreement")return <DigitalAgreement/>;
+ if(route==="social-media")return <SocialMedia onBack={()=>{window.location.hash="modules";setRoute("modules");}}/>;
+ if(route==="admin")return <MasterAdmin onBack={()=>{window.location.hash="modules";setRoute("modules");}}/>;
+ return <div className="shell"><header className="topbar"><a className="brand" href="#"><span className="brand-mark">MB</span><span>MEA BOKO<small>SUPER APP</small></span></a><span className="status"><i/> FOUNDATION PHASE</span></header><main><section className="hero"><p className="eyebrow">ONE PLATFORM · MANY SERVICES</p><h1>Business, services<br/><em>connected.</em></h1><p className="intro">A unified digital platform built in Ethiopia, designed to connect businesses, communities and services locally and globally.</p><div className="hero-actions"><a className="primary" href="#modules">Explore modules</a><a className="secondary" href="https://github.com/meaboko92/MEA-BOKO">GitHub repository ↗</a><a className="secondary" href="#admin">MASTER ADMIN ↗</a></div></section><section className="ai-panel"><div className="ai-icon">✦</div><div><p className="eyebrow">CENTRAL INTELLIGENCE</p><h2>MEA BOKO SUPER AI</h2><p>Your central AI is available through the connected Telegram bot. Website chat is being connected separately.</p><div className="ai-department-actions"><a className="telegram-cta" href="https://t.me/KIdbrokerage_bot" target="_blank" rel="noreferrer">CHAT WITH MEA BOKO AI ON TELEGRAM ↗</a><a className="telegram-cta" href="#social-media">OPEN SOCIAL MEDIA DEPARTMENT ↗</a><a className="telegram-cta" href="#admin">OPEN MASTER ADMIN DASHBOARD ↗</a></div></div><span className="tag">TELEGRAM ACTIVE</span></section><section id="modules" className="modules"><div className="section-heading"><div><p className="eyebrow">THE ECOSYSTEM</p><h2>Platform modules</h2></div><span>13 starter modules</span></div><div className="module-grid">{modules.map(([name,desc,type],i)=><article className="module" key={name}><div className="module-top"><span className="module-num">{String(i+1).padStart(2,"0")}</span><span className="module-type">{type}</span></div><h3>{name}</h3><p>{desc}</p>{name==="MEA SELL & RENT"?<a className="module-open" href="#sell-rent">OPEN MARKETPLACE →</a>:name==="MEA BOKO AGREEMENTS"?<a className="module-open" href="#agreement">OPEN AGREEMENT FORM →</a>:name==="SOCIAL MEDIA DEPARTMENT"?<a className="module-open" href="#social-media">OPEN SUPER AI DEPARTMENT →</a>:name==="MEA BOKO COFFEE"?<a className="module-open" href="https://meaboko92.github.io/COFDEE-MARKET-ETHIOPIA-/" target="_blank" rel="noreferrer">OPEN COFFEE MARKET →</a>:<span className="module-foot">FOUNDATION DIRECTORY <b>↗</b></span>}</article>)}</div></section><GlobalServiceFinder/><section className="boundary"><strong>Independent coffee system</strong><p>COFDEE / MEA BOKO Coffee Ethiopia remains a separate application, repository and database. This app only lists it as an independent module; it does not merge or modify that system.</p></section></main><footer><span>© {new Date().getFullYear()} MEA BOKO</span><span>ETHIOPIA FIRST · BUILT FOR GLOBAL REACH</span></footer></div>;
 }
-
-if ("serviceWorker" in navigator && import.meta.env.PROD) { window.addEventListener("load", () => navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {})); }
-
-createRoot(document.getElementById("root")).render(<React.StrictMode><App /></React.StrictMode>);
+if("serviceWorker" in navigator&&import.meta.env.PROD){window.addEventListener("load",()=>navigator.serviceWorker.register(import.meta.env.BASE_URL+"sw.js").catch(()=>{}));}
+createRoot(document.getElementById("root")).render(<React.StrictMode><App/></React.StrictMode>);
