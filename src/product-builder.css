@@ -18,3 +18,18 @@
 .pb-report-filters{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:16px 0}.pb-report-filters label{display:grid;gap:6px;color:#486471;font-size:11px;font-weight:800}.pb-report-filters input{border:1px solid #d8e3e7;border-radius:8px;padding:10px;color:#17384a;background:#fbfdfd}.pb-report-filters button{border:1px solid #d4e0e4;border-radius:8px;padding:10px 13px;background:#fff;color:#31596a;font-size:11px;font-weight:800}.pb-financial-print{display:none}
 @media print{body.pb-print-financial *{visibility:hidden!important}body.pb-print-financial .pb-financial-print,body.pb-print-financial .pb-financial-print *{visibility:visible!important}body.pb-print-financial .pb-financial-print{display:block!important;position:absolute;inset:0;width:100%;padding:20px;background:#fff;color:#172d39}body.pb-print-financial .pb-print-invoice{display:none!important}body.pb-print-financial .pb-financial-print h1{font-size:24px}body.pb-print-financial .pb-financial-print .pb-invoice-table{font-size:10px}}
 \n.pb-business-dashboard h3{font:800 16px Manrope;color:#17384a;margin:24px 0 12px}.pb-business-dashboard h4{font:800 13px Manrope;color:#31596a;margin:10px 0}.pb-business-dashboard .pb-financial-currency{padding:12px 0;border-bottom:1px solid #e7eef0}.pb-business-dashboard .pb-stock-cards{margin:12px 0}\n
+.pb-parties h3{font:800 15px Manrope,sans-serif;color:#16836c;margin:20px 0 10px}
+.pb-party-layout{display:grid;grid-template-columns:minmax(250px,.85fr) minmax(0,1.15fr);gap:18px;align-items:start}
+.pb-party-directory{min-width:0}
+.pb-party-search{display:grid;gap:7px;color:#486471;font-size:11px;font-weight:800;margin-bottom:12px}
+.pb-party-search input{width:100%;border:1px solid #d8e3e7;border-radius:8px;padding:12px;font:13px 'DM Sans',sans-serif;color:#17384a;background:#fbfdfd}
+.pb-party-card{gap:10px}
+.pb-party-card.selected{background:#f3faf7;border-radius:9px;padding:12px;border:1px solid #b9ded1}
+.pb-party-select{display:grid;gap:5px;flex:1;min-width:0;text-align:left;background:transparent!important;border:0!important;padding:4px!important}
+.pb-party-select b{font-size:13px;color:#17384a}
+.pb-party-select small{font-size:10px;line-height:1.6;color:#81939a;overflow-wrap:anywhere}
+.pb-party-detail{margin-top:24px;padding-top:12px;border-top:1px solid #e1e9ec}
+.pb-party-detail>p{font-size:12px;line-height:1.7;color:#617985;overflow-wrap:anywhere}
+.pb-party-detail .pb-financial-currency{padding:10px 0;border-bottom:1px solid #e7eef0}
+.pb-party-detail .pb-stock-cards{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
+@media(max-width:760px){.pb-party-layout{grid-template-columns:1fr}.pb-party-card{align-items:flex-start}.pb-party-detail .pb-stock-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
