@@ -18,7 +18,7 @@ import "./styles.css";
 const implementedRoutes = new Set(["sell-rent","agreement","social-media","translator","product-builder","product-catalog","payment-reminders","video-studio","developer-studio","creative-studio","admin"]);
 function moduleState(name){
   if(name==="MEA BOKO COFFEE") return {label:"Independent app",kind:"independent"};
-  const routes={"MEA SELL & RENT":"sell-rent","MEA BOKO AGREEMENTS":"agreement","SOCIAL MEDIA DEPARTMENT":"social-media","MEA BOKO LANGUAGE AI":"translator","MEA BOKO PRODUCT BUILDER AI":"product-builder","MEA BOKO PAYMENT REMINDERS":"payment-reminders","MEA BOKO VIDEO STUDIO":"video-studio","MEA BOKO DEVELOPER STUDIO":"developer-studio","MEA BOKO CREATIVE STUDIO":"creative-studio"};
+  const routes={"MEA BOKO MARKET":"product-catalog","MEA SELL & RENT":"sell-rent","MEA BOKO AGREEMENTS":"agreement","SOCIAL MEDIA DEPARTMENT":"social-media","MEA BOKO LANGUAGE AI":"translator","MEA BOKO PRODUCT BUILDER AI":"product-builder","MEA BOKO PAYMENT REMINDERS":"payment-reminders","MEA BOKO VIDEO STUDIO":"video-studio","MEA BOKO DEVELOPER STUDIO":"developer-studio","MEA BOKO CREATIVE STUDIO":"creative-studio"};
   if(name==="Master Admin") return {label:"Available",kind:"available"};
   return routes[name]&&implementedRoutes.has(routes[name])?{label:"Available",kind:"available"}:{label:"Planned",kind:"planned"};
 }
