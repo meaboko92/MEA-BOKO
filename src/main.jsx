@@ -7,6 +7,7 @@ import SocialMedia from "./SocialMedia.jsx";
 import LanguageTranslator from "./LanguageTranslator.jsx";
 import MasterAdmin from "./MasterAdmin.jsx";
 import ProductBuilder from "./ProductBuilder.jsx";
+import ProductCatalog from "./ProductCatalog.jsx";
 import PaymentReminders from "./PaymentReminders.jsx";
 import VideoStudio from "./VideoStudio.jsx";
 import DeveloperStudio from "./DeveloperStudio.jsx";
@@ -14,7 +15,7 @@ import CreativeStudio from "./CreativeStudio.jsx";
 import SuperAIChat from "./SuperAIChat.jsx";
 import "./styles.css";
 
-const implementedRoutes = new Set(["sell-rent","agreement","social-media","translator","product-builder","payment-reminders","video-studio","developer-studio","creative-studio","admin"]);
+const implementedRoutes = new Set(["sell-rent","agreement","social-media","translator","product-builder","product-catalog","payment-reminders","video-studio","developer-studio","creative-studio","admin"]);
 function moduleState(name){
   if(name==="MEA BOKO COFFEE") return {label:"Independent app",kind:"independent"};
   const routes={"MEA SELL & RENT":"sell-rent","MEA BOKO AGREEMENTS":"agreement","SOCIAL MEDIA DEPARTMENT":"social-media","MEA BOKO LANGUAGE AI":"translator","MEA BOKO PRODUCT BUILDER AI":"product-builder","MEA BOKO PAYMENT REMINDERS":"payment-reminders","MEA BOKO VIDEO STUDIO":"video-studio","MEA BOKO DEVELOPER STUDIO":"developer-studio","MEA BOKO CREATIVE STUDIO":"creative-studio"};
@@ -65,6 +66,7 @@ function App(){
   if(route==="social-media")return <SocialMedia onBack={()=>{window.location.hash="modules";setRoute("modules");}}/>;
   if(route==="translator")return <LanguageTranslator onBack={()=>{window.location.hash="modules";setRoute("modules");}}/>;
   if(route==="product-builder")return <ProductBuilder onBack={()=>{window.location.hash="modules";setRoute("modules");}}/>;
+  if(route==="product-catalog")return <ProductCatalog onBack={()=>{window.location.hash="modules";setRoute("modules");}}/>;
   if(route==="payment-reminders")return <PaymentReminders onBack={()=>{window.location.hash="modules";setRoute("modules");}}/>;
   if(route==="video-studio")return <VideoStudio onBack={()=>{window.location.hash="modules";setRoute("modules");}}/>;
   if(route==="developer-studio")return <DeveloperStudio onBack={()=>{window.location.hash="modules";setRoute("modules");}}/>;
@@ -116,6 +118,7 @@ function App(){
             </div>
             <h3>{name}</h3><p>{desc}</p>
             {name==="MEA SELL & RENT"?<a className="module-open" href="#sell-rent">OPEN MARKETPLACE →</a>
+              :name==="MEA BOKO MARKET"?<a className="module-open" href="#product-catalog">OPEN PRODUCTS & PRICE LIST →</a>
               :name==="MEA BOKO AGREEMENTS"?<a className="module-open" href="#agreement">OPEN AGREEMENT FORM →</a>
               :name==="SOCIAL MEDIA DEPARTMENT"?<a className="module-open" href="#social-media">OPEN SUPER AI DEPARTMENT →</a>
               :name==="MEA BOKO LANGUAGE AI"?<a className="module-open" href="#translator">OPEN LANGUAGE TRANSLATOR →</a>
