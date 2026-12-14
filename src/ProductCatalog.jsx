@@ -86,7 +86,7 @@ export default function ProductCatalog({ onBack }) {
       stock_quantity: form.stock_quantity === "" ? null : Number(form.stock_quantity),
       price_valid_until: form.price_valid_until || null,
       owner_id: session.user.id,
-      status: isAdmin ? (editing ? form.status : "published") : "pending"
+      status: isAdmin ? (editing ? form.status : "published") : (editing ? form.status : "pending")
     };
     delete payload.id; delete payload.created_at; delete payload.updated_at;
     const result = editing
