@@ -29,6 +29,8 @@ export default function ProductCatalog({ onBack }) {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const [authForm, setAuthForm] = useState({ email: "", password: "" });
+  const [authMode, setAuthMode] = useState("signin");
   const isAdmin = session?.user?.app_metadata?.role === "admin";
 
   const load = useCallback(async () => {
@@ -69,6 +71,17 @@ export default function ProductCatalog({ onBack }) {
   }
 
   function resetForm() { setForm(EMPTY); setEditing(null); setShowForm(false); }
+
+  async function authenticate(event) {
+    event.preventDefault(); setBusy(true); setNotice("");
+    const result = authMode === "signup"
+      ? await supabase.auth.signUp({ email: authForm.email.trim(), password: authForm.password })
+      : await supabase.auth.signInWithPassword({ email: authForm.email.trim(), password: authForm.password });
+    setBusy(false);
+    if (result.error) setNotice(result.error.message);
+    else if (authMode === "signup" && !result.data.session) setNotice("Account created. Confirm your email, then sign in.");
+    else { setSession(result.data.session); setAuthForm({ email: "", password: "" }); setNotice("Signed in successfully."); await load(); }
+  }
 
   async function saveProduct(event) {
     event.preventDefault();
@@ -144,8 +157,9 @@ export default function ProductCatalog({ onBack }) {
       <input aria-label="Search products" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search products, suppliers, categories…"/>
       <select aria-label="Filter department" value={department} onChange={e=>setDepartment(e.target.value)}><option value="all">All departments</option>{DEPARTMENTS.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select>
       <button className="catalog-secondary" onClick={load}>Refresh list</button>
-      {!session && <button className="catalog-primary" onClick={()=>supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.href}})}>Sign in with Google</button>}
+      
     </section>
+    {!session && <form className="catalog-signin" onSubmit={authenticate}><strong>{authMode === "signup" ? "Create supplier account" : "Supplier sign in"}</strong><input type="email" required autoComplete="email" placeholder="Email address" value={authForm.email} onChange={e=>setAuthForm({...authForm,email:e.target.value})}/><input type="password" required minLength="6" autoComplete={authMode === "signup" ? "new-password" : "current-password"} placeholder="Password" value={authForm.password} onChange={e=>setAuthForm({...authForm,password:e.target.value})}/><button className="catalog-primary" disabled={busy}>{authMode === "signup" ? "Create account" : "Sign in"}</button><button type="button" className="catalog-text-button" onClick={()=>setAuthMode(v=>v==="signup"?"signin":"signup")}>{authMode === "signup" ? "Already registered? Sign in" : "New supplier? Create an account"}</button></form>}
     {notice && <p className="catalog-notice" role="status">{notice}</p>}
     <section className="catalog-results">
       <div className="catalog-results-head"><h2>Published product list</h2><span>{visible.filter(x=>x.status==="published").length} products shown</span></div>
