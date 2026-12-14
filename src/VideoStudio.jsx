@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import "./video-studio.css";
 
 const templates = [
@@ -12,12 +12,14 @@ export default function VideoStudio({ onBack }) {
   const [caption, setCaption] = useState("");
   const [template, setTemplate] = useState("coffee");
   const [media, setMedia] = useState([]);
+  const mediaRef = useRef([]);
   const [notice, setNotice] = useState("Add media to begin. Files are previewed locally in this browser.");
   const [copied, setCopied] = useState(false);
 
   const totalSize = useMemo(() => media.reduce((sum, file) => sum + file.size, 0), [media]);
 
-  useEffect(() => () => media.forEach(file => URL.revokeObjectURL(file.preview)), [media]);
+  useEffect(() => { mediaRef.current = media; }, [media]);
+  useEffect(() => () => mediaRef.current.forEach(file => URL.revokeObjectURL(file.preview)), []);
 
   function addMedia(event) {
     const selected = Array.from(event.target.files || []);
