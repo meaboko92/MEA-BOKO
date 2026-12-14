@@ -11,7 +11,17 @@ const DEPARTMENTS = [
  ["creator","Creator & Media","Creative services"],["shopping","Shopping","Retail and local shops"],
  ["global_trade","Global Trade","Exporters, importers and trade intelligence"],["social_media","Social Media","Pages, channels and approval queue"],
  ["translator","Language Translator AI","Multilingual translation and language detection"],
- ["coffee","Coffee / COFDEE","Independent specialist coffee marketplace"]
+ ["coffee","Coffee / COFDEE","Independent specialist coffee marketplace"],
+ ["worship","MEA Worship","Faith and community resources"],["singerzone","SingerZone","Artist profiles and performance content"],
+ ["sports","MEA Sports Club","Sports clubs, events and community updates"],["women","MEA Women","Women’s services, learning and community resources"],
+ ["men","MEA Men","Men’s services, learning and community resources"],["shorts","MEA Shorts & Reels","Short-form video discovery and publishing"],
+ ["awards","MEA Creative Awards","Creative award submissions and review"],["product_finder","Global Product Finder","Supplier and product discovery"],
+ ["marketing_db","Marketing Database","Consent-based business and campaign records"],["leaders_db","Business Leaders Database","Public or consented professional profiles"],
+ ["training_academy","Training Academy","Structured business and export training"],["logistics","MEA Logistics","Freight, delivery and trade logistics"],
+ ["agreements","Business Agreements","Agreement drafts and approval workflow"],["product_builder","Product Builder AI","Product concepts and MVP planning"],
+ ["payment_reminders","Payment Reminders","Human-approved payment reminders"],["video_studio","Video Studio","Video project and editing workflows"],
+ ["developer_studio","Developer Studio","Software project and release management"],["creative_studio","Creative Studio","Brand and campaign production"],
+ ["global_directory","Exporter & Importer Directory","Opt-in global trade profiles"],["ride","MEA Ride","Mobility and delivery discovery"]
 ];
 const MODULES=[["Sell & Rent listings","sell_rent_listings"],["Social media posts","social_posts"],["Social accounts","social_accounts"],["Channel requests","social_channel_requests"],["Agreements","agreements"],["AI product intakes","super_ai_photo_intakes"]];
 const NAV=[["overview","Overview"],["departments","Departments"],["tasks","Task management"],["approvals","Approval center"],["integrations","Integrations"],["activity","Activity log"]];
