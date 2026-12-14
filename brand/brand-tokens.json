@@ -1,0 +1,15 @@
+{
+  "brand": "MEA-BOKO SUPER APP",
+  "version": "1.0.0",
+  "colors": {
+    "navy": "#071438",
+    "gold": "#C49A42",
+    "white": "#FFFFFF"
+  },
+  "principles": {
+    "style": "premium-modern-global-commerce",
+    "masterBrandAppliesTo": "all divisions",
+    "divisionAccents": "secondary only",
+    "coffeeAgricultureSeparateFromSellAndRent": true
+  }
+}
