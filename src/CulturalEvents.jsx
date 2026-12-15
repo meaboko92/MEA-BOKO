@@ -47,6 +47,7 @@ export default function CulturalEvents({ onBack }) {
   const [filter, setFilter] = useState("All ceremonies");
   const [travelFilter, setTravelFilter] = useState("All");
   const [search, setSearch] = useState("");
+  const [travelSearch, setTravelSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [user, setUser] = useState(null);
   const [notice, setNotice] = useState("");
@@ -69,6 +70,12 @@ export default function CulturalEvents({ onBack }) {
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user || null));
     return () => { alive = false; listener?.subscription?.unsubscribe(); };
   }, []);
+
+  const savedEntries = useMemo(() => {
+    const eventEntries = events.filter(item => saved.includes(item.id)).map(item => ({...item, savedType: "Ceremony / event"}));
+    const placeEntries = travelDirectory.filter(item => saved.includes(item.id)).map(item => ({...item, title: item.name, location: item.area, description: item.detail, savedType: item.type}));
+    return [...eventEntries, ...placeEntries];
+  }, [events, saved]);
 
   const visibleEvents = useMemo(() => events.filter(event => {
     const text = [event.title, event.community, event.category, event.region, event.location].join(" ").toLowerCase();
@@ -152,16 +159,26 @@ export default function CulturalEvents({ onBack }) {
       <section className="culture-section" id="culture-travel">
         <div className="culture-heading"><div><p className="culture-kicker">PLAN YOUR VISIT</p><h2>Hotels, places and travel services</h2><p>Save places to your bookmarks and use trusted tourism directories to check current details and booking terms.</p></div><span>{travelDirectory.length} directory entries</span></div>
         <div className="culture-tools">
-          <input aria-label="Search travel directory" placeholder="Search hotels, destinations, restaurants…" value={search} onChange={e => setSearch(e.target.value)}/>
+          <input aria-label="Search travel directory" placeholder="Search hotels, destinations, restaurants…" value={travelSearch} onChange={e => setTravelSearch(e.target.value)}/>
           <select aria-label="Filter travel directory" value={travelFilter} onChange={e => setTravelFilter(e.target.value)}>{travelCategories.map(item => <option key={item}>{item}</option>)}</select>
         </div>
-        <div className="culture-grid">{travelDirectory.filter(item => (travelFilter === "All" || item.type === travelFilter) && [item.name,item.type,item.area,item.detail].join(" ").toLowerCase().includes(search.toLowerCase())).map(item => <article className="culture-card" key={item.id}>
+        <div className="culture-grid">{travelDirectory.filter(item => (travelFilter === "All" || item.type === travelFilter) && [item.name,item.type,item.area,item.detail].join(" ").toLowerCase().includes(travelSearch.toLowerCase())).map(item => <article className="culture-card" key={item.id}>
           <div className="culture-card-top"><span>{item.type}</span><button className={saved.includes(item.id) ? "saved" : ""} onClick={() => toggleBookmark(item)}>{saved.includes(item.id) ? "★ Saved" : "☆ Save"}</button></div>
           <h3>{item.name}</h3><p className="culture-kind">{item.area}</p><p className="culture-description">{item.detail}</p>
           <div className="culture-meta"><span>Directory listing</span><span>Confirm availability directly</span></div>
           <a className="culture-source" href={item.url} target="_blank" rel="noreferrer">Explore tourism information ↗</a>
         </article>)}</div>
         <div className="culture-directory-links"><strong>Tourism booking and visitor information</strong><p><a href="https://visitethiopia.et/" target="_blank" rel="noreferrer">Visit Ethiopia – national tourism portal</a> · <a href="https://addisbaba.com/booking" target="_blank" rel="noreferrer">AddisBaba – travel booking directory</a> · <a href="https://visitaddisababa.et/plan" target="_blank" rel="noreferrer">Visit Addis Ababa – plan your visit</a></p></div>
+      </section>
+
+      <section className="culture-section" id="culture-saved">
+        <div className="culture-heading"><div><p className="culture-kicker">YOUR COLLECTION</p><h2>Saved places and celebrations</h2><p>Your bookmarked ceremonies, hotels, restaurants and destinations in one place on this device.</p></div><span>{savedEntries.length} saved</span></div>
+        {savedEntries.length ? <div className="culture-grid">{savedEntries.map(item => <article className="culture-card" key={item.id}>
+          <div className="culture-card-top"><span>{item.savedType}</span><button className="saved" onClick={() => toggleBookmark(item)}>★ Remove</button></div>
+          <h3>{item.title}</h3><p className="culture-kind">{item.location || item.region || "Location to be confirmed"}</p>
+          <p className="culture-description">{item.description || "Details to be confirmed by the organizer."}</p>
+        </article>)}</div> : <div className="culture-empty">No saved items yet. Use ☆ Save on a ceremony or travel listing to build your collection.</div>}
+        <p className="culture-form-help">Current version: saved items are stored on this device. Sign-in and cross-device cloud sync for saved tourism places are not enabled yet.</p>
       </section>
 
       <section className="culture-organizers">
