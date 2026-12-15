@@ -38,3 +38,23 @@ This implementation reuses that existing service. It does not create a competing
 ## Explicit non-changes
 
 No production deployment, database migration, schema change, payment action, social publishing action, credential rotation, Make scenario activation, Telegram bot modification, or Coffee system consolidation is included in this branch.
+
+
+## Cloudflare deployment diagnosis
+
+The latest production deployment attempt failed after the Vite build and Wrangler dry-run succeeded. Wrangler's final API request to `/accounts/<account_id>/workers/services/mea-boko` returned `No access to the specified service`.
+
+The Cloudflare account and `mea-boko` Worker exist. This indicates that the credential supplied to GitHub Actions does not have effective Editor access to that Worker, or that the secret belongs to a different Cloudflare account.
+
+Cloudflare's current Workers authorization documentation says deploying an existing Worker requires the `Editor` role scoped either to that individual Worker or to the Workers product. For an individual-worker token, confirm that the selected resource is exactly `mea-boko`. Do not grant product Admin merely to deploy an existing Worker.
+
+A new manual workflow, `.github/workflows/verify-cloudflare-access.yml`, performs only a GET request against the existing Worker service. It never uploads code or deploys. After the repository secret is updated, run this workflow from the Actions tab on the feature branch. A passing result confirms the GitHub secret can read the service metadata; it does not perform deployment.
+
+## Safe Cloudflare credential recovery
+
+1. In Cloudflare, ensure the API token has Workers `Editor` for the existing `mea-boko` Worker (or Workers product Editor if broader scope is intended).
+2. Update the GitHub Actions repository secret `CLOUDFLARE_API_TOKEN` with the current token value. Never commit or share the token.
+3. Run **Verify Cloudflare deployment access** from GitHub Actions while selecting `feature/central-ai-foundation`.
+4. If the read-only check passes, schedule a separate deployment approval. Do not run the production deploy workflow until the owner explicitly approves it.
+
+Cloudflare documentation: https://developers.cloudflare.com/workers/authorization/workers/
