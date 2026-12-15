@@ -32,4 +32,4 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type-check Central AI Edge Function
-        run: deno check supabase/functions/mea-boko-central-ai/index.ts
+        run: deno check --node-modules-dir=auto supabase/functions/mea-boko-central-ai/index.ts
