@@ -23,5 +23,7 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Check Global Information API syntax
+        run: node --check workers/global-information-api/src/index.js
       - name: Build Vite application
         run: npm run build
