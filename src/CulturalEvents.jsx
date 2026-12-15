@@ -54,6 +54,10 @@ export default function CulturalEvents({ onBack }) {
   const [loading, setLoading] = useState(true);
   const [mySubmissions, setMySubmissions] = useState([]);
   const [submissionsLoading, setSubmissionsLoading] = useState(false);
+  const [moderationQueue, setModerationQueue] = useState([]);
+  const [moderationLoading, setModerationLoading] = useState(false);
+  const [reviewNotes, setReviewNotes] = useState({});
+  const isModerator = user?.app_metadata?.role === "admin";
   const [form, setForm] = useState({ title: "", community: "", category: "Other", region: "", location: "", starts_at: "", description: "", source_url: "" });
 
   useEffect(() => {
@@ -67,6 +71,10 @@ export default function CulturalEvents({ onBack }) {
       const signedInUser = auth?.user || null;
       setUser(signedInUser);
       if (!error && Array.isArray(data)) setEvents([...data, ...sampleEvents]);
+      if (signedInUser?.app_metadata?.role === "admin") {
+        const { data: pendingRows } = await supabase.from("cultural_events").select("id,title,community,category,region,location,starts_at,description,source_url,submitted_by,created_at").eq("status", "pending").order("created_at", { ascending: true }).limit(100);
+        if (alive) setModerationQueue(Array.isArray(pendingRows) ? pendingRows : []);
+      }
       if (signedInUser) {
         const { data: ownRows } = await supabase.from("cultural_events")
           .select("id,title,community,category,region,location,starts_at,description,status,created_at")
@@ -80,7 +88,13 @@ export default function CulturalEvents({ onBack }) {
     const { data: listener } = supabase.auth.onAuthStateChange(async (_event, session) => {
       const signedInUser = session?.user || null;
       setUser(signedInUser);
-      if (!signedInUser) { setMySubmissions([]); return; }
+      if (!signedInUser) { setMySubmissions([]); setModerationQueue([]); return; }
+      if (signedInUser.app_metadata?.role === "admin") {
+        setModerationLoading(true);
+        const { data: pendingRows } = await supabase.from("cultural_events").select("id,title,community,category,region,location,starts_at,description,source_url,submitted_by,created_at").eq("status", "pending").order("created_at", { ascending: true }).limit(100);
+        setModerationQueue(Array.isArray(pendingRows) ? pendingRows : []);
+        setModerationLoading(false);
+      } else setModerationQueue([]);
       setSubmissionsLoading(true);
       const { data: ownRows } = await supabase.from("cultural_events")
         .select("id,title,community,category,region,location,starts_at,description,status,created_at")
@@ -118,6 +132,41 @@ export default function CulturalEvents({ onBack }) {
         await supabase.from("cultural_event_bookmarks").delete().eq("user_id", user.id).eq("event_id", id);
       }
     }
+  }
+
+  async function refreshModerationQueue() {
+    if (!isModerator) return;
+    setModerationLoading(true);
+    const { data, error } = await supabase.from("cultural_events")
+      .select("id,title,community,category,region,location,starts_at,description,source_url,submitted_by,created_at")
+      .eq("status", "pending").order("created_at", { ascending: true }).limit(100);
+    if (error) setNotice("Moderation queue could not be loaded. Confirm the latest MEA BOKO database migration is applied.");
+    else setModerationQueue(Array.isArray(data) ? data : []);
+    setModerationLoading(false);
+  }
+
+  async function reviewCulturalEvent(event, decision) {
+    if (!isModerator) return;
+    const note = (reviewNotes[event.id] || "").trim();
+    if (decision === "rejected" && note.length < 5) {
+      setNotice("Add a short review note before returning this submission.");
+      return;
+    }
+    setModerationLoading(true);
+    const { error } = await supabase.from("cultural_events").update({
+      status: decision,
+      reviewed_at: new Date().toISOString(),
+      reviewed_by: user.id,
+      review_note: note || null
+    }).eq("id", event.id).eq("status", "pending");
+    if (error) setNotice("Review action failed. Check the admin role and cultural-events migration.");
+    else {
+      setNotice(decision === "published" ? "Cultural event approved and published." : "Submission returned to the organizer.");
+      setReviewNotes(current => ({ ...current, [event.id]: "" }));
+      await refreshModerationQueue();
+      await refreshMySubmissions();
+    }
+    setModerationLoading(false);
   }
 
   async function refreshMySubmissions() {
@@ -214,6 +263,19 @@ export default function CulturalEvents({ onBack }) {
         </article>)}</div> : <div className="culture-empty">You have not submitted an event yet. Use “Submit a ceremony or event” to get started.</div>}
         <p className="culture-form-help">Only your own submissions are shown here. Pending listings are not public; moderators control publication.</p>
       </section>
+
+      {isModerator && <section className="culture-section" id="culture-moderation">
+        <div className="culture-heading"><div><p className="culture-kicker">TRUSTED ADMINISTRATOR</p><h2>Community moderation queue</h2><p>Only accounts with the trusted Supabase app_metadata admin role can review submissions.</p></div><button className="culture-source" type="button" onClick={refreshModerationQueue} disabled={moderationLoading}>{moderationLoading ? "Refreshing…" : "↻ Refresh queue"}</button></div>
+        {moderationQueue.length ? <div className="culture-grid">{moderationQueue.map(item => <article className="culture-card" key={item.id}>
+          <div className="culture-card-top"><span>{item.community}</span><span className="culture-kind">Pending review</span></div>
+          <h3>{item.title}</h3><p className="culture-kind">{item.category} · {item.region}</p><p className="culture-description">{item.description}</p>
+          <div className="culture-meta"><span>{item.location || "Location not supplied"}</span><span>Submitted {new Date(item.created_at).toLocaleDateString()}</span></div>
+          {item.source_url && <a className="culture-source" href={item.source_url} target="_blank" rel="noreferrer">Organizer source ↗</a>}
+          <label className="culture-form-help">Moderator note<textarea rows="2" maxLength="1000" value={reviewNotes[item.id] || ""} onChange={e => setReviewNotes(current => ({...current,[item.id]:e.target.value}))} placeholder="Required when returning for changes"/></label>
+          <div className="culture-actions"><button type="button" disabled={moderationLoading} onClick={() => reviewCulturalEvent(item,"rejected")}>Return for changes</button><button type="button" disabled={moderationLoading} onClick={() => reviewCulturalEvent(item,"published")}>Approve & publish</button></div>
+        </article>)}</div> : <div className="culture-empty">{moderationLoading ? "Loading moderation queue…" : "No community submissions are waiting for review."}</div>}
+        <p className="culture-form-help">Review actions are also enforced by Supabase row-level security; hiding this panel does not grant permissions.</p>
+      </section>}
 
       <section className="culture-section" id="culture-saved">
         <div className="culture-heading"><div><p className="culture-kicker">YOUR COLLECTION</p><h2>Saved places and celebrations</h2><p>Your bookmarked ceremonies, hotels, restaurants and destinations in one place on this device.</p></div><span>{savedEntries.length} saved</span></div>
