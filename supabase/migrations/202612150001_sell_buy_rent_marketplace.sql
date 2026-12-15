@@ -25,6 +25,10 @@ create index if not exists sell_rent_listings_seller_idx
 create index if not exists sell_rent_listings_category_idx
   on public.sell_rent_listings (category, offer_type, city);
 
+-- Create the referenced composite key before declaring the ownership foreign key.
+create unique index if not exists sell_rent_listing_id_seller_unique
+  on public.sell_rent_listings (id, seller_id);
+
 create table if not exists public.sell_rent_listing_images (
   id uuid primary key default gen_random_uuid(),
   listing_id uuid not null references public.sell_rent_listings(id) on delete cascade,
@@ -37,10 +41,6 @@ create table if not exists public.sell_rent_listing_images (
     references public.sell_rent_listings(id, seller_id)
     deferrable initially immediate
 );
-
--- The composite ownership FK above requires a matching unique key.
-create unique index if not exists sell_rent_listing_id_seller_unique
-  on public.sell_rent_listings (id, seller_id);
 
 create table if not exists public.sell_rent_inquiries (
   id uuid primary key default gen_random_uuid(),
