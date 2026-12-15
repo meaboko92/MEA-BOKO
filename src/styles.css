@@ -47,3 +47,26 @@ footer{border-top:1px solid #dce5e9;padding:22px 0 30px;display:flex;justify-con
 .telegram-cta{display:inline-block;margin-top:13px;color:#e5bd59;font-size:10px;font-weight:800;letter-spacing:.1em;text-decoration:none}.telegram-cta:hover{text-decoration:underline}
 
 .module-state{font-size:9px;font-weight:800;letter-spacing:.04em;padding:5px 7px;border-radius:20px;white-space:nowrap}.module-state.available{background:#e8f4ef;color:#14765f}.module-state.planned{background:#f1f2f3;color:#65757d}.module-state.independent{background:#fff4df;color:#8a6419}
+
+
+/* Coffee Ethiopia specialist department */
+.coffee-department{max-width:1120px;margin:0 auto;padding:28px}
+.coffee-back{border:0;background:none;color:#476675;font:600 12px 'DM Sans',sans-serif;padding:10px 0;cursor:pointer}
+.coffee-hero{margin:34px 0 28px;padding:42px;border-radius:16px;background:#092d46;color:#fff}
+.coffee-hero h1{font:800 clamp(36px,7vw,64px)/1.05 Manrope,sans-serif;letter-spacing:-.055em;margin:0;color:#fff}
+.coffee-hero h1 em{font-style:normal;color:#e5bd59}
+.coffee-intro{max-width:650px;color:#c5d4da;font-size:15px;line-height:1.7;margin:18px 0 24px}
+.coffee-actions{display:flex;gap:10px;flex-wrap:wrap}
+.coffee-primary,.coffee-secondary{display:inline-block;padding:12px 16px;border-radius:8px;text-decoration:none;font-size:11px;font-weight:700}
+.coffee-primary{background:#e5bd59;color:#092d46}
+.coffee-secondary{border:1px solid #607b89;color:#fff}
+.coffee-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.coffee-card{background:#fff;border:1px solid #e1e9ec;border-radius:12px;padding:22px;min-height:205px}
+.coffee-number{font:700 12px Manrope;color:#b58b31}
+.coffee-card h2{font:700 18px Manrope;color:#12364a;margin:20px 0 8px}
+.coffee-card p{font-size:12px;line-height:1.65;color:#70838c;margin:0 0 18px}
+.coffee-card a{font-size:11px;font-weight:700;color:#14765f;text-decoration:none}
+.coffee-boundary{margin:24px 0 12px;padding:20px 22px;border-left:3px solid #c39b42;background:#edf2f3}
+.coffee-boundary strong{font:700 13px Manrope;color:#15394c}
+.coffee-boundary p,.coffee-note{font-size:12px;color:#647983;line-height:1.65;margin:7px 0 0}
+@media(max-width:700px){.coffee-department{padding:18px}.coffee-hero{padding:26px 20px}.coffee-grid{grid-template-columns:1fr}}
