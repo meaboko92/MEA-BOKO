@@ -1,26 +1,34 @@
-# Sell, Buy & Rent — Supabase setup
+# MEA BOKO Sell • Buy • Rent — backend verification
 
-This migration belongs only to the dedicated MEA BOKO Super App Supabase project. Do not apply it to Coffee Ethiopia.
+The connected **MEA BOKO SUPER APP** Supabase project already contains the marketplace foundation. Do not reapply or recreate its original schema.
 
-## Apply
-1. Confirm the Supabase project URL matches the MEA BOKO Super App environment.
-2. Review `supabase/migrations/202612150001_sell_buy_rent_marketplace.sql`.
-3. Apply it in the Supabase SQL editor or through the project's reviewed migration workflow.
-4. In Supabase Authentication, enable only the sign-in providers intended for this marketplace.
-5. Assign marketplace administrators using trusted Supabase Auth app metadata with `role=admin`. Never let users set their own app metadata role.
-6. Confirm the frontend uses only the Supabase publishable/anon key.
+## Verified live project
+- Project: MEA BOKO SUPER APP
+- Project ref: `kejsnncohfmkhdzjtrco`
+- Status: Active and healthy
+- Existing tables: `sell_rent_listings`, `sell_rent_listing_images`, `sell_rent_inquiries`
+- Row-level security: enabled on all three tables
+- Storage bucket: `sell-rent-images`, public read, 8 MB limit, JPEG/PNG/WebP
+- Existing migration history includes the marketplace foundation, image storage, and security/index migrations.
 
-## Included
-- Listings, image metadata, and buyer inquiries.
-- Pending-by-default listing submissions.
-- Public read access only for published listings.
-- Seller ownership restrictions and inquiry privacy.
-- Admin policies based on trusted `app_metadata.role`.
-- Public image reads and owner-folder image uploads with an 8 MB image limit.
+## Existing security controls observed
+- Public users can read published listings.
+- Sellers can create pending listings.
+- Listing owners and MEA BOKO admins can manage listings.
+- Listing images are readable for published listings and owner/admin contexts.
+- Buyers can create inquiries; buyers, listing owners, and admins can read them.
+- Listing owners and admins can update inquiry status.
+- Admin checks use the existing `mea_is_admin()` database function.
 
-## Important release checks
-- Verify the project URL before applying.
-- Test seller, buyer, anonymous visitor, and admin access separately.
-- Confirm admin review and publication work before advertising listings.
-- Verify all image uploads are JPEG, PNG, or WebP and are no larger than 8 MB.
-- Payments, escrow, identity checks, property title verification, and legally binding agreements are not implemented by this migration.
+## Release checks still required
+1. Test anonymous visitor, seller, buyer, and admin access with separate accounts.
+2. Confirm pending listings remain hidden from public browsing.
+3. Confirm the listing owner can upload images only to their own listing.
+4. Confirm inquiries are private to the buyer, listing owner, and admin.
+5. Run the frontend production build and verify PWA installation on Android Chrome.
+6. Verify the live deployment URL and hosting build before publishing.
+
+## Separation and limitations
+- This backend is for MEA BOKO SUPER APP only. Coffee Ethiopia remains on its own independent database.
+- No database migration was run during this update.
+- Payments, escrow, ownership/title verification, and legally binding digital signing are not enabled by this marketplace foundation.
