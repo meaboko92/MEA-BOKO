@@ -1,0 +1,149 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { supabase } from "./lib/supabase.js";
+import "./cultural-events.css";
+
+const culturalHighlights = [
+  { name: "Irreecha", community: "Oromo", kind: "Thanksgiving and nature", area: "Oromia", note: "Community-led celebrations; dates and local protocols are confirmed by organizers." },
+  { name: "Fichee-Chambalaalla (Chambalala)", community: "Sidama", kind: "New Year celebration", area: "Sidama", note: "Sidama New Year celebration; follow announcements from Sidama cultural institutions." },
+  { name: "Gifaataa", community: "Wolaita", kind: "New Year and renewal", area: "Wolaita", note: "Community-led cultural observance; local dates may vary." },
+  { name: "Ashenda", community: "Tigrayan and neighboring communities", kind: "Girls' and women's cultural festival", area: "Tigray and neighboring areas", note: "Practices and timing differ between communities and localities." },
+  { name: "Gadaa ceremonies", community: "Oromo", kind: "Indigenous governance and cultural ceremonies", area: "Oromia", note: "Ceremonies are organized by Gadaa institutions and communities." },
+  { name: "Other community ceremonies", community: "All Ethiopian communities", kind: "Community-submitted celebration", area: "Across Ethiopia and diaspora", note: "Community organizers can submit verified local information." }
+];
+
+const categories = ["All ceremonies", "Irreecha", "New Year", "Gadaa", "Harvest and thanksgiving", "Music and dance", "Religious and community", "Other"];
+const sampleEvents = culturalHighlights.map((item, index) => ({
+  id: "highlight-" + index, title: item.name, community: item.community, category: item.kind,
+  region: item.area, location: item.area, description: item.note, starts_at: null,
+  status: "highlight", isHighlight: true
+}));
+
+export default function CulturalEvents({ onBack }) {
+  const [events, setEvents] = useState(sampleEvents);
+  const [saved, setSaved] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("mea-cultural-bookmarks") || "[]"); } catch { return []; }
+  });
+  const [filter, setFilter] = useState("All ceremonies");
+  const [search, setSearch] = useState("");
+  const [showForm, setShowForm] = useState(false);
+  const [user, setUser] = useState(null);
+  const [notice, setNotice] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [form, setForm] = useState({ title: "", community: "", category: "Other", region: "", location: "", starts_at: "", description: "", source_url: "" });
+
+  useEffect(() => {
+    let alive = true;
+    async function load() {
+      const [{ data: auth }, { data, error }] = await Promise.all([
+        supabase.auth.getUser(),
+        supabase.from("cultural_events").select("id,title,community,category,region,location,starts_at,description,source_url,status").eq("status", "published").order("starts_at", { ascending: true, nullsFirst: false }).limit(100)
+      ]);
+      if (!alive) return;
+      setUser(auth?.user || null);
+      if (!error && Array.isArray(data)) setEvents([...data, ...sampleEvents]);
+      setLoading(false);
+    }
+    load();
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user || null));
+    return () => { alive = false; listener?.subscription?.unsubscribe(); };
+  }, []);
+
+  const visibleEvents = useMemo(() => events.filter(event => {
+    const text = [event.title, event.community, event.category, event.region, event.location].join(" ").toLowerCase();
+    const matchesSearch = text.includes(search.toLowerCase());
+    const matchesFilter = filter === "All ceremonies" || event.title.toLowerCase().includes(filter.toLowerCase()) || event.category.toLowerCase().includes(filter.toLowerCase());
+    return matchesSearch && matchesFilter;
+  }), [events, filter, search]);
+
+  async function toggleBookmark(event) {
+    const id = event.id;
+    const next = saved.includes(id) ? saved.filter(item => item !== id) : [...saved, id];
+    setSaved(next);
+    localStorage.setItem("mea-cultural-bookmarks", JSON.stringify(next));
+    if (user && !String(id).startsWith("highlight-")) {
+      if (next.includes(id)) {
+        const { error } = await supabase.from("cultural_event_bookmarks").upsert({ user_id: user.id, event_id: id }, { onConflict: "user_id,event_id" });
+        if (error) setNotice("Saved on this device. Cloud bookmark sync is unavailable right now.");
+      } else {
+        await supabase.from("cultural_event_bookmarks").delete().eq("user_id", user.id).eq("event_id", id);
+      }
+    }
+  }
+
+  async function submitEvent(e) {
+    e.preventDefault();
+    setNotice("");
+    if (!user) {
+      setNotice("Please sign in to submit an event. Your draft has not been sent.");
+      return;
+    }
+    const payload = { ...form, starts_at: form.starts_at ? new Date(form.starts_at).toISOString() : null, submitted_by: user.id, status: "pending" };
+    const { error } = await supabase.from("cultural_events").insert(payload);
+    if (error) {
+      setNotice("Submission could not be saved. Check that the MEA cultural-events database migration has been applied.");
+      return;
+    }
+    setShowForm(false);
+    setForm({ title: "", community: "", category: "Other", region: "", location: "", starts_at: "", description: "", source_url: "" });
+    setNotice("Thank you. Your event is submitted for community and moderator review before publication.");
+  }
+
+  return <div className="culture-shell">
+    <header className="culture-topbar">
+      <button className="culture-back" onClick={onBack}>← MEA BOKO</button>
+      <div className="culture-brand"><span className="culture-mark">✦</span><span>MEA IRREECHA<small>ETHIOPIAN CULTURAL CELEBRATIONS</small></span></div>
+      <span className="culture-language">EN · አማ · Afaan Oromoo</span>
+    </header>
+    <main className="culture-main">
+      <section className="culture-hero">
+        <p className="culture-kicker">CULTURE · COMMUNITY · HERITAGE</p>
+        <h1>Every community.<br/><em>Every celebration.</em></h1>
+        <p>Discover, bookmark and share cultural ceremonies across Ethiopia and its global communities — led by the people who preserve them.</p>
+        <div className="culture-actions">
+          <button onClick={() => setShowForm(true)}>＋ Submit a ceremony or event</button>
+          <a href="#culture-events">Explore celebrations ↓</a>
+        </div>
+      </section>
+      <section className="culture-principles">
+        <div><strong>Community-led</strong><span>Local cultural institutions and organizers guide event details.</span></div>
+        <div><strong>Respectful records</strong><span>Traditions are described in their own community context.</span></div>
+        <div><strong>Verified listings</strong><span>New public listings are reviewed before publication.</span></div>
+      </section>
+      <section className="culture-section" id="culture-events">
+        <div className="culture-heading"><div><p className="culture-kicker">DISCOVER</p><h2>Ceremonies and events</h2><p>Browse cultural celebrations, save favourites and follow organizer announcements.</p></div><span>{visibleEvents.length} listings</span></div>
+        <div className="culture-tools">
+          <input aria-label="Search ceremonies" placeholder="Search by ceremony, community or region…" value={search} onChange={e => setSearch(e.target.value)}/>
+          <select aria-label="Filter ceremonies" value={filter} onChange={e => setFilter(e.target.value)}>{categories.map(item => <option key={item}>{item}</option>)}</select>
+        </div>
+        {notice && <div className="culture-notice" role="status">{notice}</div>}
+        {loading && <p className="culture-loading">Loading published community events…</p>}
+        <div className="culture-grid">{visibleEvents.map(event => <article className="culture-card" key={event.id}>
+          <div className="culture-card-top"><span>{event.community || "Community event"}</span><button className={saved.includes(event.id) ? "saved" : ""} aria-label={saved.includes(event.id) ? "Remove bookmark" : "Bookmark event"} onClick={() => toggleBookmark(event)}>{saved.includes(event.id) ? "★ Saved" : "☆ Save"}</button></div>
+          <h3>{event.title}</h3><p className="culture-kind">{event.category}</p>
+          <p className="culture-description">{event.description || "Details are provided by the event organizer."}</p>
+          <div className="culture-meta"><span>⌖ {event.location || event.region || "Location to be confirmed"}</span><span>{event.starts_at ? new Date(event.starts_at).toLocaleDateString() : "Date announced locally"}</span></div>
+          {event.source_url && <a className="culture-source" href={event.source_url} target="_blank" rel="noreferrer">Organizer information ↗</a>}
+        </article>)}</div>
+        {!visibleEvents.length && <div className="culture-empty">No matching events yet. Try another search or submit a community event.</div>}
+      </section>
+      <section className="culture-organizers">
+        <div><p className="culture-kicker">FOR CULTURAL INSTITUTIONS</p><h2>Bring your community event to the calendar.</h2><p>Traditional leaders, cultural associations, local administrations, artists and event organizers can submit details. Listings stay pending until reviewed.</p></div>
+        <button onClick={() => setShowForm(true)}>Register an event →</button>
+      </section>
+      <section className="culture-note"><strong>Important cultural standard</strong><p>MEA IRREECHA is a shared directory, not an authority over any tradition. Ceremony names, meanings, dates, access rules, images and protocols must be confirmed by the relevant community or recognized cultural institution. Sensitive or restricted ceremonies should not be publicly mapped or documented without permission.</p></section>
+    </main>
+    {showForm && <div className="culture-modal-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setShowForm(false); }}>
+      <form className="culture-form" onSubmit={submitEvent}>
+        <div className="culture-form-heading"><div><p className="culture-kicker">COMMUNITY SUBMISSION</p><h2>Submit a cultural event</h2></div><button type="button" onClick={() => setShowForm(false)} aria-label="Close">×</button></div>
+        <p className="culture-form-help">Sign in is required. Submissions are private until approved by a moderator.</p>
+        <label>Event or ceremony name<input required maxLength="140" value={form.title} onChange={e => setForm({...form,title:e.target.value})}/></label>
+        <div className="culture-form-row"><label>Community / nation<input required maxLength="100" value={form.community} onChange={e => setForm({...form,community:e.target.value})}/></label><label>Category<select value={form.category} onChange={e => setForm({...form,category:e.target.value})}>{categories.slice(1).map(item=><option key={item}>{item}</option>)}</select></label></div>
+        <div className="culture-form-row"><label>Region / area<input required maxLength="120" value={form.region} onChange={e => setForm({...form,region:e.target.value})}/></label><label>Town / venue<input maxLength="160" value={form.location} onChange={e => setForm({...form,location:e.target.value})}/></label></div>
+        <label>Start date and time (if confirmed)<input type="datetime-local" value={form.starts_at} onChange={e => setForm({...form,starts_at:e.target.value})}/></label>
+        <label>Description and community guidance<textarea required minLength="20" maxLength="2500" value={form.description} onChange={e => setForm({...form,description:e.target.value})}/></label>
+        <label>Official source or organizer website (optional)<input type="url" placeholder="https://" value={form.source_url} onChange={e => setForm({...form,source_url:e.target.value})}/></label>
+        <button className="culture-submit" type="submit">Submit for review</button>
+      </form>
+    </div>}
+  </div>;
+}
