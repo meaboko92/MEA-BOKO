@@ -10,8 +10,8 @@ function parseDelimited(text, delimiter) {
     if(ch==='"' && quoted && text[i+1]==='"'){cell+='"';i++;}
     else if(ch==='"'){quoted=!quoted;}
     else if(ch===delimiter && !quoted){row.push(cell);cell="";}
-    else if((ch==="\\n"||ch==="\\r")&&!quoted){
-      if(ch==="\\r"&&text[i+1]==="\\n")i++;
+    else if((ch==="\n"||ch==="\r")&&!quoted){
+      if(ch==="\r"&&text[i+1]==="\n")i++;
       row.push(cell); if(row.some(v=>v.trim()!==""))rows.push(row);
       row=[];cell="";
     } else cell+=ch;
@@ -65,7 +65,7 @@ export default function MeaMining({ onBack }) {
   const [tab, setTab] = useState("overview");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
-  const [requests, setRequests] = useState([]);\n  const [imported,setImported]=useState(null);\n  const [importError,setImportError]=useState("");\n  const [fileName,setFileName]=useState("");\n  const [busy,setBusy]=useState(false);\n  const readFile=async(file)=>{if(!file)return;setBusy(true);setImportError("");setImported(null);setFileName(file.name);try{if(file.size>15*1024*1024)throw new Error("File exceeds the 15 MB preview limit.");const ext=file.name.split(".").pop().toLowerCase();if(!["csv","tsv","txt","json","geojson"].includes(ext))throw new Error("This first reader supports CSV, TSV, TXT, JSON and GeoJSON exports. PDF, XLSX and proprietary files need dedicated parsers or vendor adapters.");const raw=await file.text();let parsed;if(ext==="json"||ext==="geojson")parsed=JSON.parse(raw);else parsed=parseDelimited(raw,ext==="tsv"?"\\t":",");const result=summarizeImported(parsed);if(!result.total)throw new Error("No tabular records were found. Check that the export contains a header row and data.");setImported({...result,kind:ext});}catch(e){setImportError(e.message||"Could not read this file.");}finally{setBusy(false);}};
+  const [requests, setRequests] = useState([]);\n  const [imported,setImported]=useState(null);\n  const [importError,setImportError]=useState("");\n  const [fileName,setFileName]=useState("");\n  const [busy,setBusy]=useState(false);\n  const readFile=async(file)=>{if(!file)return;setBusy(true);setImportError("");setImported(null);setFileName(file.name);try{if(file.size>15*1024*1024)throw new Error("File exceeds the 15 MB preview limit.");const ext=file.name.split(".").pop().toLowerCase();if(!["csv","tsv","txt","json","geojson"].includes(ext))throw new Error("This first reader supports CSV, TSV, TXT, JSON and GeoJSON exports. PDF, XLSX and proprietary files need dedicated parsers or vendor adapters.");const raw=await file.text();let parsed;if(ext==="json"||ext==="geojson")parsed=JSON.parse(raw);else parsed=parseDelimited(raw,ext==="tsv"?"\t":",");const result=summarizeImported(parsed);if(!result.total)throw new Error("No tabular records were found. Check that the export contains a header row and data.");setImported({...result,kind:ext});}catch(e){setImportError(e.message||"Could not read this file.");}finally{setBusy(false);}};
   const filtered = useMemo(() => integrations.filter(item =>
     (category === "All" || item.type === category) &&
     (item.name + " " + item.type + " " + item.purpose).toLowerCase().includes(query.toLowerCase())
