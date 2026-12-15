@@ -11,6 +11,27 @@ const culturalHighlights = [
   { name: "Other community ceremonies", community: "All Ethiopian communities", kind: "Community-submitted celebration", area: "Across Ethiopia and diaspora", note: "Community organizers can submit verified local information." }
 ];
 
+
+const travelCategories = ["All", "Hotels", "Restaurants", "Destinations", "Tour operators", "Transport", "Event venues"];
+const travelDirectory = [
+  { id:"place-hotel-skylight", name:"Ethiopian Skylight Hotel", type:"Hotels", area:"Airport Road, Addis Ababa", detail:"Hotel and conference facilities", url:"https://visitethiopia.et/" },
+  { id:"place-hotel-sheraton", name:"Sheraton Addis", type:"Hotels", area:"Taitu Street, Addis Ababa", detail:"Hotel and event venue", url:"https://visitethiopia.et/" },
+  { id:"place-hotel-hilton", name:"Hilton Addis Ababa", type:"Hotels", area:"Menelik II Avenue, Addis Ababa", detail:"Hotel, dining and event facilities", url:"https://visitethiopia.et/" },
+  { id:"place-hotel-hyatt", name:"Hyatt Regency Addis Ababa", type:"Hotels", area:"Meskel Square, Addis Ababa", detail:"Hotel in central Addis Ababa", url:"https://visitethiopia.et/" },
+  { id:"place-hotel-radisson", name:"Radisson Blu Hotel", type:"Hotels", area:"Kazanchis, Addis Ababa", detail:"Hotel and conference facilities", url:"https://visitethiopia.et/" },
+  { id:"place-hotel-bestwestern", name:"Best Western Plus Addis Ababa", type:"Hotels", area:"Cameroon Street, Addis Ababa", detail:"Hotel in the Bole area", url:"https://visitethiopia.et/" },
+  { id:"place-hotel-goldentulip", name:"Golden Tulip Addis Ababa", type:"Hotels", area:"Cameroon Street, Addis Ababa", detail:"Hotel and restaurant", url:"https://visitethiopia.et/" },
+  { id:"place-hotel-ramada", name:"Ramada Addis Hotel", type:"Hotels", area:"Africa Avenue, Bole, Addis Ababa", detail:"Hotel and event facilities", url:"https://visitethiopia.et/" },
+  { id:"place-restaurant-habesha", name:"2000 Habesha Cultural Restaurant", type:"Restaurants", area:"Bole, Addis Ababa", detail:"Cultural dining and performances", url:"https://visitaddisababa.et/explore" },
+  { id:"place-dest-nationalmuseum", name:"National Museum of Ethiopia", type:"Destinations", area:"Addis Ababa", detail:"Museum and heritage destination", url:"https://visitaddisababa.et/explore" },
+  { id:"place-dest-entoto", name:"Entoto Natural Park", type:"Destinations", area:"Addis Ababa", detail:"Nature and outdoor destination", url:"https://visitaddisababa.et/explore" },
+  { id:"place-dest-unity", name:"Unity Park", type:"Destinations", area:"Addis Ababa", detail:"Heritage and visitor attraction", url:"https://visitaddisababa.et/explore" },
+  { id:"place-dest-adwa", name:"Adwa Victory Memorial Museum", type:"Destinations", area:"Piassa, Addis Ababa", detail:"History and heritage destination", url:"https://visitaddisababa.et/explore" },
+  { id:"place-operators", name:"Ethiopia tour operators directory", type:"Tour operators", area:"Across Ethiopia", detail:"Find local guides and tour providers", url:"https://exploreethiopia.travel/" },
+  { id:"place-transport", name:"Car hire and airport transfers", type:"Transport", area:"Across Ethiopia", detail:"Explore transport options for trips", url:"https://visitethiopia.et/" },
+  { id:"place-venues", name:"Cultural and conference venues", type:"Event venues", area:"Across Ethiopia", detail:"Find venues for community gatherings", url:"https://visitethiopia.et/" }
+];
+
 const categories = ["All ceremonies", "Irreecha", "New Year", "Gadaa", "Harvest and thanksgiving", "Music and dance", "Religious and community", "Other"];
 const sampleEvents = culturalHighlights.map((item, index) => ({
   id: "highlight-" + index, title: item.name, community: item.community, category: item.kind,
@@ -24,6 +45,7 @@ export default function CulturalEvents({ onBack }) {
     try { return JSON.parse(localStorage.getItem("mea-cultural-bookmarks") || "[]"); } catch { return []; }
   });
   const [filter, setFilter] = useState("All ceremonies");
+  const [travelFilter, setTravelFilter] = useState("All");
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [user, setUser] = useState(null);
@@ -60,7 +82,7 @@ export default function CulturalEvents({ onBack }) {
     const next = saved.includes(id) ? saved.filter(item => item !== id) : [...saved, id];
     setSaved(next);
     localStorage.setItem("mea-cultural-bookmarks", JSON.stringify(next));
-    if (user && !String(id).startsWith("highlight-")) {
+    if (user && !String(id).startsWith("highlight-") && !String(id).startsWith("place-")) {
       if (next.includes(id)) {
         const { error } = await supabase.from("cultural_event_bookmarks").upsert({ user_id: user.id, event_id: id }, { onConflict: "user_id,event_id" });
         if (error) setNotice("Saved on this device. Cloud bookmark sync is unavailable right now.");
@@ -126,6 +148,22 @@ export default function CulturalEvents({ onBack }) {
         </article>)}</div>
         {!visibleEvents.length && <div className="culture-empty">No matching events yet. Try another search or submit a community event.</div>}
       </section>
+
+      <section className="culture-section" id="culture-travel">
+        <div className="culture-heading"><div><p className="culture-kicker">PLAN YOUR VISIT</p><h2>Hotels, places and travel services</h2><p>Save places to your bookmarks and use trusted tourism directories to check current details and booking terms.</p></div><span>{travelDirectory.length} directory entries</span></div>
+        <div className="culture-tools">
+          <input aria-label="Search travel directory" placeholder="Search hotels, destinations, restaurants…" value={search} onChange={e => setSearch(e.target.value)}/>
+          <select aria-label="Filter travel directory" value={travelFilter} onChange={e => setTravelFilter(e.target.value)}>{travelCategories.map(item => <option key={item}>{item}</option>)}</select>
+        </div>
+        <div className="culture-grid">{travelDirectory.filter(item => (travelFilter === "All" || item.type === travelFilter) && [item.name,item.type,item.area,item.detail].join(" ").toLowerCase().includes(search.toLowerCase())).map(item => <article className="culture-card" key={item.id}>
+          <div className="culture-card-top"><span>{item.type}</span><button className={saved.includes(item.id) ? "saved" : ""} onClick={() => toggleBookmark(item)}>{saved.includes(item.id) ? "★ Saved" : "☆ Save"}</button></div>
+          <h3>{item.name}</h3><p className="culture-kind">{item.area}</p><p className="culture-description">{item.detail}</p>
+          <div className="culture-meta"><span>Directory listing</span><span>Confirm availability directly</span></div>
+          <a className="culture-source" href={item.url} target="_blank" rel="noreferrer">Explore tourism information ↗</a>
+        </article>)}</div>
+        <div className="culture-directory-links"><strong>Tourism booking and visitor information</strong><p><a href="https://visitethiopia.et/" target="_blank" rel="noreferrer">Visit Ethiopia – national tourism portal</a> · <a href="https://addisbaba.com/booking" target="_blank" rel="noreferrer">AddisBaba – travel booking directory</a> · <a href="https://visitaddisababa.et/plan" target="_blank" rel="noreferrer">Visit Addis Ababa – plan your visit</a></p></div>
+      </section>
+
       <section className="culture-organizers">
         <div><p className="culture-kicker">FOR CULTURAL INSTITUTIONS</p><h2>Bring your community event to the calendar.</h2><p>Traditional leaders, cultural associations, local administrations, artists and event organizers can submit details. Listings stay pending until reviewed.</p></div>
         <button onClick={() => setShowForm(true)}>Register an event →</button>
