@@ -85,7 +85,7 @@ export async function loadAuthorizedModuleCandidates(
       return rows.map((row) => ({
         id: row.id,
         module: "social" as const,
-        title: row.title?.trim() || row.body.slice(0, 100),
+        title: row.title?.trim() || row.body?.slice(0, 100) || "Untitled social post",
         tags: row.platform_targets ?? [],
         signals: [
           { key: "social content", value: 1, weight: 1 },
