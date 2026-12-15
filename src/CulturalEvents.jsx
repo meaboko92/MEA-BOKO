@@ -52,6 +52,8 @@ export default function CulturalEvents({ onBack }) {
   const [user, setUser] = useState(null);
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(true);
+  const [mySubmissions, setMySubmissions] = useState([]);
+  const [submissionsLoading, setSubmissionsLoading] = useState(false);
   const [form, setForm] = useState({ title: "", community: "", category: "Other", region: "", location: "", starts_at: "", description: "", source_url: "" });
 
   useEffect(() => {
@@ -62,12 +64,31 @@ export default function CulturalEvents({ onBack }) {
         supabase.from("cultural_events").select("id,title,community,category,region,location,starts_at,description,source_url,status").eq("status", "published").order("starts_at", { ascending: true, nullsFirst: false }).limit(100)
       ]);
       if (!alive) return;
-      setUser(auth?.user || null);
+      const signedInUser = auth?.user || null;
+      setUser(signedInUser);
       if (!error && Array.isArray(data)) setEvents([...data, ...sampleEvents]);
+      if (signedInUser) {
+        const { data: ownRows } = await supabase.from("cultural_events")
+          .select("id,title,community,category,region,location,starts_at,description,status,created_at")
+          .eq("submitted_by", signedInUser.id)
+          .order("created_at", { ascending: false }).limit(50);
+        if (alive && Array.isArray(ownRows)) setMySubmissions(ownRows);
+      }
       setLoading(false);
     }
     load();
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user || null));
+    const { data: listener } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      const signedInUser = session?.user || null;
+      setUser(signedInUser);
+      if (!signedInUser) { setMySubmissions([]); return; }
+      setSubmissionsLoading(true);
+      const { data: ownRows } = await supabase.from("cultural_events")
+        .select("id,title,community,category,region,location,starts_at,description,status,created_at")
+        .eq("submitted_by", signedInUser.id)
+        .order("created_at", { ascending: false }).limit(50);
+      setMySubmissions(Array.isArray(ownRows) ? ownRows : []);
+      setSubmissionsLoading(false);
+    });
     return () => { alive = false; listener?.subscription?.unsubscribe(); };
   }, []);
 
@@ -99,6 +120,18 @@ export default function CulturalEvents({ onBack }) {
     }
   }
 
+  async function refreshMySubmissions() {
+    if (!user) return;
+    setSubmissionsLoading(true);
+    const { data, error } = await supabase.from("cultural_events")
+      .select("id,title,community,category,region,location,starts_at,description,status,created_at")
+      .eq("submitted_by", user.id)
+      .order("created_at", { ascending: false }).limit(50);
+    if (!error && Array.isArray(data)) setMySubmissions(data);
+    else setNotice("Could not refresh your submissions. Please try again.");
+    setSubmissionsLoading(false);
+  }
+
   async function submitEvent(e) {
     e.preventDefault();
     setNotice("");
@@ -114,6 +147,7 @@ export default function CulturalEvents({ onBack }) {
     }
     setShowForm(false);
     setForm({ title: "", community: "", category: "Other", region: "", location: "", starts_at: "", description: "", source_url: "" });
+    await refreshMySubmissions();
     setNotice("Thank you. Your event is submitted for community and moderator review before publication.");
   }
 
@@ -169,6 +203,16 @@ export default function CulturalEvents({ onBack }) {
           <a className="culture-source" href={item.url} target="_blank" rel="noreferrer">Explore tourism information ↗</a>
         </article>)}</div>
         <div className="culture-directory-links"><strong>Tourism booking and visitor information</strong><p><a href="https://visitethiopia.et/" target="_blank" rel="noreferrer">Visit Ethiopia – national tourism portal</a> · <a href="https://addisbaba.com/booking" target="_blank" rel="noreferrer">AddisBaba – travel booking directory</a> · <a href="https://visitaddisababa.et/plan" target="_blank" rel="noreferrer">Visit Addis Ababa – plan your visit</a></p></div>
+      </section>
+
+      <section className="culture-section" id="culture-organizer-dashboard">
+        <div className="culture-heading"><div><p className="culture-kicker">ORGANIZER WORKSPACE</p><h2>My event submissions</h2><p>Track the review status of events submitted from your signed-in account.</p></div><button className="culture-source" type="button" onClick={refreshMySubmissions} disabled={!user || submissionsLoading}>{submissionsLoading ? "Refreshing…" : "↻ Refresh"}</button></div>
+        {!user ? <div className="culture-empty">Sign in to view and track your event submissions.</div> : submissionsLoading && !mySubmissions.length ? <p className="culture-loading">Loading your submissions…</p> : mySubmissions.length ? <div className="culture-grid">{mySubmissions.map(item => <article className="culture-card" key={item.id}>
+          <div className="culture-card-top"><span>{item.community}</span><span className="culture-kind">{item.status === "published" ? "Published" : item.status === "rejected" ? "Needs changes / not approved" : item.status === "archived" ? "Archived" : "Pending review"}</span></div>
+          <h3>{item.title}</h3><p className="culture-kind">{item.category}</p><p className="culture-description">{item.description}</p>
+          <div className="culture-meta"><span>{item.location || item.region}</span><span>Submitted {new Date(item.created_at).toLocaleDateString()}</span></div>
+        </article>)}</div> : <div className="culture-empty">You have not submitted an event yet. Use “Submit a ceremony or event” to get started.</div>}
+        <p className="culture-form-help">Only your own submissions are shown here. Pending listings are not public; moderators control publication.</p>
       </section>
 
       <section className="culture-section" id="culture-saved">
