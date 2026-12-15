@@ -61,7 +61,8 @@ const modules = [
 function App(){
  const [route,setRoute]=useState(window.location.hash.slice(1));
  useEffect(()=>{const sync=()=>setRoute(window.location.hash.slice(1));window.addEventListener("hashchange",sync);return()=>window.removeEventListener("hashchange",sync);},[]);
- if(route==="mining")return <MeaMining onBack={()=>{window.location.hash="modules";setRoute("modules");}}/>;\n if(route==="coffee")return <CoffeeDepartment onBack={()=>{window.location.hash="modules";setRoute("modules");}}/>;
+ if(route==="mining")return <MeaMining onBack={()=>{window.location.hash="modules";setRoute("modules");}}/>;
+ if(route==="coffee")return <CoffeeDepartment onBack={()=>{window.location.hash="modules";setRoute("modules");}}/>;
  if(route==="sell-rent")return <SellRent onBack={()=>{window.location.hash="modules";setRoute("modules");}}/>;
  if(route==="agreement")return <DigitalAgreement/>;
  if(route==="social-media")return <SocialMedia onBack={()=>{window.location.hash="modules";setRoute("modules");}}/>;
