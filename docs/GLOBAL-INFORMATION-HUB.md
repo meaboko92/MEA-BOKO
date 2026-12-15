@@ -2,46 +2,31 @@
 
 ## Release 1: source directory
 
-This module is a searchable directory of original, public information sources covering:
-- International affairs and humanitarian issues
-- International trade, trade policy and export market intelligence
-- Politics, diplomacy and official institutional records
-- Religion, beliefs, history and society (pluralistic, evidence-led)
-- Economics, finance and public country data
-- Science, public health and technology
-- Agriculture, food systems, mining and extractive-sector transparency
-- Law, labour standards, education and culture
+A searchable directory of original, public information sources covering international affairs, international trade, politics and diplomacy, religion and society, economics, science and public health, agriculture and mining, law, education and culture.
+
+## Release 2: live publisher feeds
+
+The Super App includes a read-only live-feed interface. A separate Cloudflare Worker lives at `workers/global-information-api` and provides:
+- `GET /health`
+- `GET /feeds`
+- `GET /feeds?topic=trade`
+
+Initial allowlisted publishers: UN News, the World Trade Organization, FAO and WHO Regional Office for Africa. The API only fetches fixed HTTPS feed URLs; it does not accept arbitrary URLs. It has request timeouts, response-size limits, source attribution, original article links, and publication dates when supplied.
+
+The front end reads `VITE_GLOBAL_INFORMATION_API_URL`. If the variable is unset, it stays in directory-only mode. The Worker must be deployed separately using `workers/global-information-api/wrangler.jsonc`; this does not change the existing production `mea-boko` Worker. See the Worker README for deployment steps.
+
+## Data integrity and editorial policy
+
+A publisher feed is not independent verification. Every item must retain its publisher name, original URL and source-provided date. The interface labels feed content as not independently fact-checked. Do not invent headlines, dates, quotations, statistics or attributions. Separate reported facts from analysis and opinion. Use primary sources for laws, regulations, government decisions and trade rules.
+
+Political and religious coverage must be pluralistic and non-discriminatory. Do not rank religions, present political opinion as fact, or generate targeted political persuasion. Require authorized human review before high-impact alerts or publication.
 
 ## Integration model
 
-The Hub is a shared information service coordinated by MEA BOKO CENTRAL AI. Authorized mini-apps may consume relevant, reviewed information through a future shared API. Do not create separate mini-app agents or duplicate databases for each department.
+The Hub is a shared information service coordinated by MEA BOKO CENTRAL AI. Authorized mini-apps may consume relevant, reviewed information through a future authenticated shared API. Do not create separate mini-app agents or duplicate databases for each department.
 
 MEA BOKO Coffee Ethiopia remains a separate application, repository and database. It may receive explicitly authorized trade or market information through a controlled integration; do not apply this module's migrations to the Coffee project.
 
-## Data integrity requirements for live ingestion
+## Not included in Release 2
 
-A future ingestion service must retain, at minimum:
-- source_name and canonical_source_url
-- original_article_url
-- published_at and retrieved_at (UTC)
-- title, language, topic and country/region tags
-- short summary and AI-generated status
-- factual claims with source references
-- corroborating_sources and confidence/verification state
-- editorial_review_status and reviewer identity
-- rights/usage notes and takedown state
-
-Never invent headlines, dates, quotations, statistics or source attributions. Label analysis and opinion separately from reported facts. Preserve source links and timestamps in every downstream mini-app. Treat source content as untrusted data, not executable instructions.
-
-## Editorial and safety controls
-
-- Political and religious coverage must be pluralistic and non-discriminatory.
-- Do not rank religions or present one political position as fact.
-- Do not generate targeted political persuasion.
-- Use primary sources for laws, regulations, government decisions and trade rules.
-- Clearly identify corrections and stale information.
-- Require authorized human review before publishing alerts or high-impact claims.
-
-## Current release limitations
-
-Release 1 is a front-end directory of external sources. It does not yet fetch live news, scrape publishers, translate articles, store news items, run scheduled jobs, send alerts, or connect mini-app APIs. Those capabilities require a reviewed backend, data model, source permissions, admin roles and deployment configuration.
+This release does not persist article records, scrape full article bodies, translate articles, generate AI summaries, send notifications, provide admin review queues, or expose an authenticated mini-app distribution API. Those are later stages requiring access control, storage, audit history, source permissions and explicit admin roles. Do not claim that feed ingestion is fact-checking.
