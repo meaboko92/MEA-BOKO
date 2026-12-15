@@ -44,16 +44,16 @@ export default function CentralAIChat({ onBack }) {
     const next = [...messages, { role: "user", content }];
     const history = next.filter((message, index) => !(index === 0 && message.role === "assistant")).slice(-12);
     setMessages(next); setDraft(""); setBusy(true); setNotice("");
-    const { data, error } = await supabase.functions.invoke("mea-boko-central-ai", {
+    const { data, error } = await supabase.functions.invoke("mea-boko-super-ai", {
       body: { messages: history },
       headers: { Authorization: `Bearer ${session.access_token}` },
     });
     setBusy(false);
-    if (error || !data?.answer) {
+    if (error || !data?.reply) {
       setNotice(data?.error || error?.message || "Central AI is not available yet. Check the Edge Function deployment and provider secret.");
       return;
     }
-    setMessages(current => [...current, { role: "assistant", content: data.answer }]);
+    setMessages(current => [...current, { role: "assistant", content: data.reply }]);
   }
 
   return <div className="cai-shell">
