@@ -1,64 +1,40 @@
 # MEA BOKO CENTRAL AI — Implementation Foundation
 
-## Delivery scope
+## Existing central AI service (verified)
 
-This feature branch introduces the first server-side Central AI gateway. It does not replace the existing app shell, modules, databases, bots, Make scenarios, or deployment configuration.
+The MEA BOKO SUPER APP Supabase project `kejsnncohfmkhdzjtrco` already has an active Edge Function named `mea-boko-super-ai` (version 8, JWT verification enabled) and an active OpenAI-backed orchestration prompt. It already routes specialist requests, maintains one central assistant identity, and has a dedicated Coffee bridge to the separate Coffee Ethiopia project.
 
-## Architecture
+This implementation reuses that existing service. It does not create a competing AI endpoint or replace the production function.
 
-- **Central AI gateway:** Supabase Edge Function at `supabase/functions/mea-boko-central-ai`.
-- **Authentication:** every request must carry a valid Supabase Auth access token. The function verifies the token with Supabase Auth before calling a model provider.
-- **Model provider:** OpenAI by default; xAI/Grok can be selected through server-side environment configuration.
-- **Secrets:** provider API keys remain in Supabase Edge Function secrets. They must never be added to Vite environment variables, browser code, or Git.
-- **Data boundary:** this first phase is stateless and does not query or mutate business tables. COFDEE / MEA BOKO Coffee Ethiopia remains independent.
-- **Actions:** no external tools are enabled in this initial gateway. Repository writes, deployments, publishing, payments, and customer-record changes remain outside its authority until separately implemented with role checks, audit logging, and approval gates.
+## Changes in this branch
 
-## Supabase Edge Function configuration
+- Add an authenticated Central AI chat screen to the existing React/Vite Super App.
+- Invoke the existing `mea-boko-super-ai` Edge Function using the signed-in user's Supabase access token.
+- Render the existing function's `reply` response field.
+- Keep the existing Telegram bot, Make workflows, department modules, and coffee bridge untouched.
+- Add this implementation and rollout document without changing database schema or production settings.
 
-Deploy the function from the repository root using the Supabase CLI after reviewing the branch:
+## Current architecture
 
-```bash
-supabase functions deploy mea-boko-central-ai
-```
-
-Configure secrets in the Supabase project (never commit their values):
-
-- `OPENAI_API_KEY` — required when using OpenAI.
-- `XAI_API_KEY` — required when using xAI.
-- `CENTRAL_AI_PROVIDER` — optional; `openai` (default) or `xai`.
-- `OPENAI_MODEL` — optional; defaults to `gpt-4o-mini`.
-- `XAI_MODEL` — optional; defaults to `grok-3-mini`.
-- `CENTRAL_AI_ALLOWED_ORIGINS` — optional comma-separated exact browser origins. If omitted, CORS allows all origins; authentication is still required.
-- Supabase supplies `SUPABASE_URL` and the publishable/anon key in the Edge Function environment. The function does not require the service-role key.
-
-## Request contract
-
-POST JSON:
-
-```json
-{
-  "messages": [
-    { "role": "user", "content": "Help me plan a marketplace launch." }
-  ]
-}
-```
-
-The caller must send `Authorization: Bearer <Supabase access token>`. The response contains `answer`, `provider`, and `model`. Requests are limited to 12 messages, 6,000 characters per message, 1,200 model output tokens, and a 30-second provider timeout.
+- **User interface:** `src/components/CentralAIChat.jsx`.
+- **Authentication:** existing Supabase Auth session and publishable browser key.
+- **Orchestration:** existing `mea-boko-super-ai` Edge Function, JWT verification enabled.
+- **Model provider:** existing server-side OpenAI configuration; the key remains in Supabase secrets.
+- **Coffee boundary:** existing Coffee bridge remains isolated in its own Supabase project and app.
+- **External actions:** existing system instructions require approval-first social workflows and prohibit claiming unverified actions. This chat UI does not add new external tool permissions.
 
 ## Rollout checklist
 
-- [ ] Review this feature branch and run the existing Vite build.
-- [ ] Confirm the Supabase project and its Edge Function secret configuration.
-- [ ] Deploy the function to a non-production/test environment first.
-- [ ] Test authenticated, unauthenticated, malformed, timeout, and provider-error cases.
-- [ ] Add the chat UI and verify the session flow.
-- [ ] Add specialist tools only behind server-side authorization and human approval for consequential actions.
-- [ ] Open a pull request; do not merge or deploy production without owner approval.
+- [x] Create an isolated GitHub feature branch.
+- [x] Reuse the existing central AI endpoint rather than creating a duplicate.
+- [x] Add the Central AI chat UI and route in the Super App.
+- [x] Keep production branch and current integrations unchanged.
+- [x] Pass the existing Vite build workflow on the pull request.
+- [ ] Confirm sign-in and chat from a browser using a normal MEA BOKO account.
+- [ ] Verify provider response and Coffee bridge routing in controlled tests.
+- [ ] Review the pull request before merging.
+- [ ] Deploy only after explicit owner approval.
 
-## Existing integrations
+## Explicit non-changes
 
-- GitHub remains the source repository.
-- Cloudflare Worker deployment remains configured by the existing workflow and is not changed by this phase.
-- Supabase remains the application database and authentication provider.
-- Make and Telegram workflows are preserved; reconnect and scenario permissions must be verified before modifying or activating them.
-- The Coffee Ethiopia app and its data remain separate.
+No production deployment, database migration, schema change, payment action, social publishing action, credential rotation, Make scenario activation, Telegram bot modification, or Coffee system consolidation is included in this branch.
