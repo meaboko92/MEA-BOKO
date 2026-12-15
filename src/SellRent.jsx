@@ -72,7 +72,7 @@ export default function SellRent({ onBack }) {
     const { data: listing, error } = await supabase.from("sell_rent_listings").insert({
       seller_id: session.user.id, title: form.title.trim(), category: form.category,
       offer_type: form.offer_type, price_etb: Number(form.price_etb),
-      price_period: form.price_period, city: form.city.trim(),
+      price_period: form.price_period, city: form.city.trim(), region: form.region.trim() || null,
       description: form.description.trim(), contact_phone: form.contact_phone.trim() || null,
       status: "pending"
     }).select("id").single();
