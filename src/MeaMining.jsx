@@ -32,7 +32,8 @@ function summarizeImported(data) {
   }).filter(Boolean);
   return {rows:normalized.slice(0,100),columns,summary,total:normalized.length};
 }
-\nconst integrations = [
+
+const integrations = [
   { name: "QGIS", type: "GIS & mapping", purpose: "Manage permitted project maps and spatial records.", access: "Open-source desktop software", url: "https://qgis.org/" },
   { name: "Leapfrog Geo", type: "3D geological modelling", purpose: "Professional geological modelling workflow.", access: "Commercial software; vendor licensing required", url: "https://www.seequent.com/products-solutions/leapfrog-geo/" },
   { name: "Micromine", type: "Mining software suite", purpose: "Geology, planning and production data workflows.", access: "Commercial software; vendor licensing required", url: "https://www.micromine.com/" },
@@ -65,8 +66,22 @@ export default function MeaMining({ onBack }) {
   const [tab, setTab] = useState("overview");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
-  const [requests, setRequests] = useState([]);\n  const [imported,setImported]=useState(null);\n  const [importError,setImportError]=useState("");\n  const [fileName,setFileName]=useState("");\n  const [busy,setBusy]=useState(false);\n  const [deviceModel,setDeviceModel]=useState("");\n  const [projectName,setProjectName]=useState("");\n  const [units,setUnits]=useState("");\n  const [crs,setCrs]=useState("");\n  const [calibration,setCalibration]=useState("");\n  const [operator,setOperator]=useState("");\n  const [notes,setNotes]=useState("");\n  const readFile=async(file)=>{if(!file)return;setBusy(true);setImportError("");setImported(null);setFileName(file.name);try{if(file.size>15*1024*1024)throw new Error("File exceeds the 15 MB preview limit.");const ext=file.name.split(".").pop().toLowerCase();if(!["csv","tsv","txt","json","geojson"].includes(ext))throw new Error("This first reader supports CSV, TSV, TXT, JSON and GeoJSON exports. PDF, XLSX and proprietary files need dedicated parsers or vendor adapters.");const raw=await file.text();let parsed;if(ext==="json"||ext==="geojson")parsed=JSON.parse(raw);else parsed=parseDelimited(raw,ext==="tsv"?"\t":",");const result=summarizeImported(parsed);if(!result.total)throw new Error("No tabular records were found. Check that the export contains a header row and data.");setImported({...result,kind:ext});}catch(e){setImportError(e.message||"Could not read this file.");}finally{setBusy(false);}};
-  const quality = imported ? {emptyRows:imported.rows.filter(r=>!r||Object.values(r).every(v=>v==="")).length,duplicateRows:imported.rows.length-new Set(imported.rows.map(r=>JSON.stringify(r))).size,missingCells:imported.rows.reduce((n,r)=>n+imported.columns.filter(c=>r?.[c]===undefined||r?.[c]===null||r?.[c]==="").length,0)} : null;\n  const downloadSummary=()=>{if(!imported)return;const quote=v=>`"${String(v??"").replaceAll('"','""')}"`;const lines=[["Field","Count","Minimum","Maximum","Average"],...imported.summary.map(x=>[x.name,x.count,x.min,x.max,x.mean])].map(r=>r.map(quote).join(",")).join("\n");const blob=new Blob([lines],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="mea-mining-summary.csv";a.click();URL.revokeObjectURL(url);};\n  const filtered = useMemo(() => integrations.filter(item =>
+  const [requests, setRequests] = useState([]);
+  const [imported,setImported]=useState(null);
+  const [importError,setImportError]=useState("");
+  const [fileName,setFileName]=useState("");
+  const [busy,setBusy]=useState(false);
+  const [deviceModel,setDeviceModel]=useState("");
+  const [projectName,setProjectName]=useState("");
+  const [units,setUnits]=useState("");
+  const [crs,setCrs]=useState("");
+  const [calibration,setCalibration]=useState("");
+  const [operator,setOperator]=useState("");
+  const [notes,setNotes]=useState("");
+  const readFile=async(file)=>{if(!file)return;setBusy(true);setImportError("");setImported(null);setFileName(file.name);try{if(file.size>15*1024*1024)throw new Error("File exceeds the 15 MB preview limit.");const ext=file.name.split(".").pop().toLowerCase();if(!["csv","tsv","txt","json","geojson"].includes(ext))throw new Error("This first reader supports CSV, TSV, TXT, JSON and GeoJSON exports. PDF, XLSX and proprietary files need dedicated parsers or vendor adapters.");const raw=await file.text();let parsed;if(ext==="json"||ext==="geojson")parsed=JSON.parse(raw);else parsed=parseDelimited(raw,ext==="tsv"?"\t":",");const result=summarizeImported(parsed);if(!result.total)throw new Error("No tabular records were found. Check that the export contains a header row and data.");setImported({...result,kind:ext});}catch(e){setImportError(e.message||"Could not read this file.");}finally{setBusy(false);}};
+  const quality = imported ? {emptyRows:imported.rows.filter(r=>!r||Object.values(r).every(v=>v==="")).length,duplicateRows:imported.rows.length-new Set(imported.rows.map(r=>JSON.stringify(r))).size,missingCells:imported.rows.reduce((n,r)=>n+imported.columns.filter(c=>r?.[c]===undefined||r?.[c]===null||r?.[c]==="").length,0)} : null;
+  const downloadSummary=()=>{if(!imported)return;const quote=v=>`"${String(v??"").replaceAll('"','""')}"`;const lines=[["Field","Count","Minimum","Maximum","Average"],...imported.summary.map(x=>[x.name,x.count,x.min,x.max,x.mean])].map(r=>r.map(quote).join(",")).join("\n");const blob=new Blob([lines],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="mea-mining-summary.csv";a.click();URL.revokeObjectURL(url);};
+  const filtered = useMemo(() => integrations.filter(item =>
     (category === "All" || item.type === category) &&
     (item.name + " " + item.type + " " + item.purpose).toLowerCase().includes(query.toLowerCase())
   ), [category, query]);
