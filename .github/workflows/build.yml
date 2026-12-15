@@ -4,7 +4,9 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches:
+      - main
+      - 'feature/**'
   workflow_dispatch:
 
 permissions:
@@ -25,3 +27,9 @@ jobs:
         run: npm ci
       - name: Build Vite application
         run: npm run build
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Central AI Edge Function
+        run: deno check supabase/functions/mea-boko-central-ai/index.ts
