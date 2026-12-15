@@ -23,6 +23,6 @@ The scenario trigger polls unread Gmail every 15 minutes, and its trigger is con
 ## Verification status
 - Supabase table columns and RLS policies inspected.
 - Dashboard route and UI committed to feature branch.
-- No GitHub Actions workflow run was present for the latest commit at time of inspection.
-- Build and browser runtime tests have not been run in this environment.
+- GitHub Actions build workflow completed successfully for the Stage 6 commit (Vite application build passed).
+- Browser-level interaction and live Supabase session tests have not been run.
 - No production deployment, main-branch merge, Make scenario activation, Make blueprint mutation, or database policy mutation occurred.
