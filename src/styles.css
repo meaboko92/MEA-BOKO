@@ -70,3 +70,34 @@ footer{border-top:1px solid #dce5e9;padding:22px 0 30px;display:flex;justify-con
 .coffee-boundary strong{font:700 13px Manrope;color:#15394c}
 .coffee-boundary p,.coffee-note{font-size:12px;color:#647983;line-height:1.65;margin:7px 0 0}
 @media(max-width:700px){.coffee-department{padding:18px}.coffee-hero{padding:26px 20px}.coffee-grid{grid-template-columns:1fr}}
+
+
+/* MEA BOKO Central AI console */
+.central-ai-shell{max-width:1120px;margin:0 auto;padding:24px 28px 56px}
+.central-ai-header{display:flex;align-items:center;gap:22px;justify-content:space-between;border-bottom:1px solid #dce5e9;padding:12px 0 22px}
+.central-ai-header h1{font:800 clamp(23px,4vw,34px) Manrope,sans-serif;color:#092d46;margin:4px 0 0}
+.central-ai-back,.central-ai-signout{border:1px solid #d4e0e4;border-radius:8px;padding:10px 13px;background:white;color:#234354;font-weight:700;cursor:pointer}
+.central-ai-kicker{font-size:10px;font-weight:800;letter-spacing:.16em;color:#b58b31;margin:0 0 7px}
+.central-ai-banner{margin:24px 0;padding:26px;border-radius:14px;background:#092d46;color:white}
+.central-ai-banner h2{font:800 25px Manrope;margin:0 0 9px}
+.central-ai-banner p:last-child{font-size:13px;line-height:1.7;color:#c8d6dc;max-width:720px;margin:0}
+.central-ai-auth{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.central-ai-auth h2{font:700 19px Manrope;color:#092d46;margin:0 0 8px}
+.central-ai-auth p,.central-ai-toolbar small{display:block;color:#71838c;font-size:12px;line-height:1.6}
+.central-ai-auth form{display:grid;gap:12px}
+.central-ai-auth label,.central-ai-filters label{display:grid;gap:6px;font-size:11px;font-weight:700;color:#49636f}
+.central-ai-auth input,.central-ai-filters input,.central-ai-filters select{width:100%;border:1px solid #d7e2e6;border-radius:8px;padding:11px;font:13px 'DM Sans',sans-serif;background:#fff;color:#17394b}
+.central-ai-toolbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:14px}
+.central-ai-toolbar strong{color:#15394c;font-size:13px}
+.central-ai-filters{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px}
+.central-ai-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.central-ai-stats article{display:grid;gap:4px}.central-ai-stats strong{font:800 24px Manrope;color:#092d46}.central-ai-stats span{font-size:11px;color:#72858d}
+.central-ai-results h2{font:800 21px Manrope;color:#092d46;margin:0 0 12px}
+.central-ai-results article{display:grid;grid-template-columns:1fr auto;gap:7px 15px;margin-bottom:10px}
+.central-ai-results h3{font:700 14px Manrope;color:#17394b;margin:0 0 4px}
+.central-ai-results article div span{font-size:10px;color:#16836c;text-transform:capitalize}
+.central-ai-results article>strong{font:700 13px Manrope;color:#987326}
+.central-ai-results article p,.central-ai-results article small{grid-column:1/-1;font-size:11px;color:#6e818a;margin:0;line-height:1.5}
+.central-ai-notice{margin:15px 0;padding:12px 14px;border-radius:8px;background:#edf4f2;color:#315f54;font-size:12px;line-height:1.6}
+.central-ai-footnote,.central-ai-timestamp{font-size:10px;color:#82939a;line-height:1.6;margin:16px 0 0}
+@media(max-width:650px){.central-ai-shell{padding:16px 18px 42px}.central-ai-header{gap:10px;flex-wrap:wrap}.central-ai-auth,.central-ai-filters{grid-template-columns:1fr}.central-ai-stats{grid-template-columns:1fr}.central-ai-toolbar{align-items:flex-start;flex-direction:column}.central-ai-banner{padding:21px}}
