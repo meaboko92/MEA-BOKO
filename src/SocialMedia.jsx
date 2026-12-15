@@ -6,7 +6,8 @@ const PLATFORMS = [
   ["facebook","Facebook","Page / Group"],["instagram","Instagram","Professional account"],
   ["tiktok","TikTok","Business account"],["youtube","YouTube","Channel"],
   ["telegram","Telegram","Channel / Bot"],["linkedin","LinkedIn","Company page"],
-  ["x","X","Profile"]
+  ["x","X","Profile"],["whatsapp_business","WhatsApp Business","Business messaging"],
+  ["wechat","WeChat","Official account"],["linktree","Linktree","Link-in-bio page"]
 ];
 const EMPTY = { title:"", body:"", platform_targets:["facebook"], media_url:"" };
 const label = key => PLATFORMS.find(p=>p[0]===key)?.[1] || key;
@@ -141,7 +142,7 @@ export default function SocialMedia({ onBack }) {
       <div className="sm-user">{session ? <><span>{session.user.email}</span><button onClick={()=>supabase.auth.signOut()}>Sign out</button></> : <span>ADMIN APPROVAL MODE</span>}</div>
     </header>
     <section className="sm-hero">
-      <p className="sm-kicker">ONE SOCIAL CONTROL CENTER · SEVEN PLATFORMS</p>
+      <p className="sm-kicker">ONE SOCIAL CONTROL CENTER · TEN PLATFORMS</p>
       <h1>Publish with purpose.<br/><em>Manage from one place.</em></h1>
       <p>Plan content, request new pages and channels, and manage approvals across your social platforms.</p>
       <div className="sm-platform-row">{PLATFORMS.map(([key,name])=><span key={key}>{name}</span>)}</div>
