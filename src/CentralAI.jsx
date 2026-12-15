@@ -1,13 +1,15 @@
 import React, { useState } from "react";
 import { supabase } from "./lib/supabase.js";
 
+const PUBLIC_SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY || "sb_publishable_kL4J-kBskVdMuyCxFf5Sog_2xfT-u9d";
+
 const departments = [
-  ["general", "General business assistant"],
+  ["business", "General business assistant"],
   ["marketplace", "Sell • Buy • Rent"],
   ["trade", "Global trade and business"],
   ["agriculture", "MEA GEBERE"],
   ["mobility", "MEA RIDE"],
-  ["creative", "Creative and media"]
+  ["creative_studio", "Creative and media"]
 ];
 
 export default function CentralAI({ onBack }) {
@@ -32,7 +34,7 @@ export default function CentralAI({ onBack }) {
         return;
       }
       const url = import.meta.env.VITE_SUPABASE_URL || "https://kejsnncohfmkhdzjtrco.supabase.co";
-      const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY;
+      const key = PUBLIC_SUPABASE_KEY;
       if (!key) throw new Error("Supabase public key is not configured in this website build.");
       const response = await fetch(url + "/functions/v1/mea-boko-central-ai", {
         method: "POST",
