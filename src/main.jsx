@@ -18,7 +18,7 @@ import "./styles.css";
 const implementedRoutes = new Set(["central-ai","sell-rent","agreement","social-media","translator","product-builder","payment-reminders","video-studio","developer-studio","creative-studio","admin","coffee"]);
 function moduleState(name){
  if(name==="MEA BOKO COFFEE") return {label:"Connected department",kind:"available"};
- const routes={"MEA BOKO SELL • BUY • RENT":"sell-rent","MEA BOKO AGREEMENTS":"agreement","SOCIAL MEDIA DEPARTMENT":"social-media","MEA BOKO LANGUAGE AI":"translator","MEA BOKO PRODUCT BUILDER AI":"product-builder","MEA BOKO PAYMENT REMINDERS":"payment-reminders","MEA BOKO VIDEO STUDIO":"video-studio","MEA BOKO DEVELOPER STUDIO":"developer-studio","MEA BOKO CREATIVE STUDIO":"creative-studio","MEA BOKO COFFEE":"coffee"};
+ const routes={"MEA BOKO SELL • BUY • RENT":"sell-rent","MEA BOKO AGREEMENTS":"agreement","SOCIAL MEDIA DEPARTMENT":"social-media","MEA BOKO LANGUAGE AI":"translator","MEA BOKO PRODUCT BUILDER AI":"product-builder","MEA BOKO PAYMENT REMINDERS":"payment-reminders","MEA BOKO VIDEO STUDIO":"video-studio","MEA BOKO DEVELOPER STUDIO":"developer-studio","MEA BOKO CREATIVE STUDIO":"creative-studio","MEA BOKO COFFEE":"coffee","MEA BOKO CENTRAL AI":"central-ai"};
  if(name==="Master Admin") return {label:"Available",kind:"available"};
  return routes[name]&&implementedRoutes.has(routes[name])?{label:"Available",kind:"available"}:{label:"Planned",kind:"planned"};
 }
