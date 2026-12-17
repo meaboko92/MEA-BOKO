@@ -184,6 +184,35 @@ create trigger developer_access_requests_audit
   after insert or update or delete on public.developer_access_requests
   for each row execute function public.log_developer_operations_change();
 
+-- Keep modification timestamps consistent for mutable records.
+create or replace function public.set_developer_operations_updated_at()
+returns trigger
+language plpgsql
+set search_path = pg_catalog
+as $
+begin
+  new.updated_at = now();
+  return new;
+end;
+$;
+
+revoke all on function public.set_developer_operations_updated_at() from public, anon, authenticated;
+
+drop trigger if exists developer_profiles_set_updated_at on public.developer_profiles;
+create trigger developer_profiles_set_updated_at
+  before update on public.developer_profiles
+  for each row execute function public.set_developer_operations_updated_at();
+
+drop trigger if exists developer_onboarding_set_updated_at on public.developer_onboarding_items;
+create trigger developer_onboarding_set_updated_at
+  before update on public.developer_onboarding_items
+  for each row execute function public.set_developer_operations_updated_at();
+
+drop trigger if exists developer_access_requests_set_updated_at on public.developer_access_requests;
+create trigger developer_access_requests_set_updated_at
+  before update on public.developer_access_requests
+  for each row execute function public.set_developer_operations_updated_at();
+
 comment on table public.developer_profiles is 'Administrator-only MEA BOKO Super App developer directory. Does not grant application or provider access.';
 comment on table public.developer_access_requests is 'Tracks approval decisions only; provisioning is performed separately by an authorized owner.';
 comment on table public.developer_operations_audit is 'Append-only audit history for Developer Operations table changes.';
