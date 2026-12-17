@@ -194,7 +194,7 @@ begin
   new.updated_at = now();
   return new;
 end;
-$$
+$;
 
 revoke all on function public.set_developer_operations_updated_at() from public, anon, authenticated;
 
