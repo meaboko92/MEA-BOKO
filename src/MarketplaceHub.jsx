@@ -1,45 +1,135 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { supabase } from "./lib/supabase.js";
 import "./marketplace-hub.css";
 
 const starterApps = [
-  { id: "local-market", name: "MEA BOKO Local Market", url: "#sell-rent", category: "Local marketplace", description: "Buy, sell and rent goods, property, vehicles and equipment in Ethiopia.", internal: true },
-  { id: "global-trade", name: "MEA BOKO International Trade", url: "https://github.com/meaboko92/MEA-BOKO", category: "Import & export", description: "International buyer, supplier, importer and exporter discovery.", internal: false },
-  { id: "equipment", name: "MEA BOKO Equipment Market", url: "#construction-equipment", category: "Machinery & equipment", description: "Construction machinery, excavators and equipment listings.", internal: true },
-  { id: "coffee", name: "MEA BOKO Coffee Ethiopia", url: "https://meaboko92.github.io/COFDEE-MARKET-ETHIOPIA-/#marketplace", category: "Specialist marketplace", description: "Independent Ethiopian coffee marketplace.", internal: false }
+  { id: "local-market", name: "MEA BOKO Local Market", url: "#sell-rent", category: "Local marketplace", description: "Buy, sell and rent approved goods, property, vehicles and services.", internal: true },
+  { id: "equipment-market", name: "MEA BOKO Equipment Market", url: "#construction-equipment", category: "Machinery & equipment", description: "Construction machinery and equipment listings inside MEA BOKO.", internal: true },
+  { id: "coffee-ethiopia", name: "MEA BOKO Coffee Ethiopia", url: "https://meaboko92.github.io/COFDEE-MARKET-ETHIOPIA-/#marketplace", category: "Specialist marketplace", description: "Independent Ethiopian coffee marketplace with its own app and database.", internal: false }
 ];
 
+const fromRow = row => ({ ...row, internal: row.url.startsWith("#"), source: "database" });
+const slugify = value => value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 78);
+
 export default function MarketplaceHub({ onBack }) {
-  const [apps, setApps] = useState(() => {
-    try { return [...starterApps, ...JSON.parse(localStorage.getItem("mea-boko-mini-apps") || "[]")]; }
-    catch { return starterApps; }
-  });
+  const [apps, setApps] = useState(starterApps);
+  const [legacyApps, setLegacyApps] = useState([]);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
   const [showForm, setShowForm] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
+  const [session, setSession] = useState(null);
+  const [auth, setAuth] = useState({ email: "", password: "" });
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("Directory links are shared across devices. Only trusted MEA BOKO administrators can change the central directory.");
   const [form, setForm] = useState({ name: "", url: "", category: "Business service", description: "" });
-  const [notice, setNotice] = useState("Add links to your existing mini-apps here. External apps remain hosted in their own projects.");
+  const isAdmin = session?.user?.app_metadata?.role === "admin";
 
-  const categories = useMemo(() => ["All", ...new Set(apps.map(app => app.category))], [apps]);
-  const visible = apps.filter(app => (category === "All" || app.category === category) &&
-    (app.name + " " + app.category + " " + app.description).toLowerCase().includes(query.trim().toLowerCase()));
-
-  function addApp(event) {
-    event.preventDefault();
-    const trimmed = { ...form, name: form.name.trim(), url: form.url.trim(), description: form.description.trim(), id: "custom-" + Date.now(), internal: false };
-    if (!trimmed.name || !/^https?:\/\//i.test(trimmed.url)) {
-      setNotice("Enter an app name and a full link beginning with https:// or http://.");
+  async function loadApps() {
+    const { data, error } = await supabase.from("marketplace_mini_apps")
+      .select("id,slug,name,url,category,description,is_active,sort_order")
+      .order("sort_order", { ascending: true }).order("name", { ascending: true });
+    if (error) {
+      setNotice("Shared directory could not be loaded: " + error.message + ". Showing the built-in links.");
+      setApps(starterApps);
       return;
     }
-    const custom = [...apps.filter(app => app.id.startsWith("custom-")), trimmed];
-    try { localStorage.setItem("mea-boko-mini-apps", JSON.stringify(custom)); } catch {}
-    setApps([...starterApps, ...custom]);
+    setApps((data || []).filter(row => row.is_active).map(fromRow));
+  }
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      const [{ data: sessionData }, { data, error }] = await Promise.all([
+        supabase.auth.getSession(),
+        supabase.from("marketplace_mini_apps").select("id,slug,name,url,category,description,is_active,sort_order").order("sort_order").order("name")
+      ]);
+      if (!active) return;
+      setSession(sessionData.session || null);
+      if (error) {
+        setNotice("Shared directory could not be loaded: " + error.message + ". Showing the built-in links.");
+        setApps(starterApps);
+      } else {
+        setApps((data || []).filter(row => row.is_active).map(fromRow));
+      }
+    };
+    load();
+    try {
+      const saved = JSON.parse(localStorage.getItem("mea-boko-mini-apps") || "[]");
+      if (Array.isArray(saved)) setLegacyApps(saved.map(app => ({ ...app, source: "device" })));
+    } catch {}
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+      if (nextSession?.user?.app_metadata?.role !== "admin") {
+        setShowForm(false);
+        setShowLogin(false);
+      }
+    });
+    const channel = supabase.channel("marketplace-mini-apps")
+      .on("postgres_changes", { event: "*", schema: "public", table: "marketplace_mini_apps" }, () => loadApps())
+      .subscribe();
+    return () => {
+      active = false;
+      authListener.subscription.unsubscribe();
+      supabase.removeChannel(channel);
+    };
+  }, []);
+
+  const allApps = [...apps, ...legacyApps.filter(old => !apps.some(app => app.url === old.url))];
+  const categories = useMemo(() => ["All", ...new Set(allApps.map(app => app.category || "Other"))], [apps, legacyApps]);
+  const visible = allApps.filter(app => (category === "All" || app.category === category) &&
+    (app.name + " " + app.category + " " + app.description).toLowerCase().includes(query.trim().toLowerCase()));
+
+  async function signIn(event) {
+    event.preventDefault();
+    setBusy(true);
+    const { data, error } = await supabase.auth.signInWithPassword({ email: auth.email.trim(), password: auth.password });
+    setBusy(false);
+    if (error) return setNotice("Admin sign-in failed: " + error.message);
+    if (data.user?.app_metadata?.role !== "admin") {
+      await supabase.auth.signOut();
+      return setNotice("This account does not have the trusted administrator role.");
+    }
+    setSession(data.session);
+    setShowLogin(false);
+    setNotice("Administrator access verified.");
+  }
+
+  async function addApp(event) {
+    event.preventDefault();
+    if (!isAdmin) return setNotice("Sign in with a trusted administrator account to manage the directory.");
+    const name = form.name.trim();
+    const url = form.url.trim();
+    const slug = slugify(name);
+    if (name.length < 2 || !slug || !/^(https?:\/\/|#)/i.test(url)) {
+      return setNotice("Enter an app name and a valid https:// link or internal #route.");
+    }
+    setBusy(true);
+    const { error } = await supabase.from("marketplace_mini_apps").insert({
+      slug, name, url, category: form.category.trim() || "Business service",
+      description: form.description.trim(), created_by: session.user.id
+    });
+    setBusy(false);
+    if (error) return setNotice("Could not save app: " + error.message);
     setForm({ name: "", url: "", category: "Business service", description: "" });
     setShowForm(false);
-    setNotice("Mini-app link saved on this device. It has not been imported or merged into the linked app.");
+    setNotice("Mini-app added to the shared MEA BOKO directory.");
+    await loadApps();
+  }
+
+  async function removeApp(app) {
+    if (!isAdmin || app.source !== "database") return;
+    if (!window.confirm("Remove this mini-app link from the shared directory?")) return;
+    setBusy(true);
+    const { error } = await supabase.from("marketplace_mini_apps").delete().eq("id", app.id);
+    setBusy(false);
+    if (error) return setNotice("Could not remove app: " + error.message);
+    setNotice("Mini-app link removed from the shared directory.");
+    await loadApps();
   }
 
   return <div className="market-hub">
-    <header className="market-hub-top"><button onClick={onBack}>← Back to MEA BOKO</button><span>MEA BOKO SUPER APP</span></header>
+    <header className="market-hub-top"><button onClick={onBack}>← Back to MEA BOKO</button><span>MEA BOKO SUPER APP</span><button className="market-admin-entry" onClick={() => isAdmin ? supabase.auth.signOut() : setShowLogin(!showLogin)}>{isAdmin ? "Admin sign out" : "Admin sign in"}</button></header>
     <main className="market-hub-main">
       <section className="market-hub-hero">
         <p className="market-hub-kicker">ONE MARKETPLACE · MANY CONNECTED APPS</p>
@@ -47,27 +137,39 @@ export default function MarketplaceHub({ onBack }) {
         <p>One entry point for Ethiopia's local market, international trade, machinery and connected mini-apps.</p>
         <div className="market-hub-actions"><a href="#sell-rent">Open Local Buy / Sell / Rent</a><a href="#construction-equipment">Open Equipment Market</a></div>
       </section>
+
+      {showLogin && !isAdmin && <form className="market-admin-panel" onSubmit={signIn}>
+        <strong>Administrator sign in</strong>
+        <p>Use the existing MEA BOKO account with trusted admin access.</p>
+        <label>Email<input type="email" autoComplete="username" required value={auth.email} onChange={e => setAuth({ ...auth, email: e.target.value })}/></label>
+        <label>Password<input type="password" autoComplete="current-password" required value={auth.password} onChange={e => setAuth({ ...auth, password: e.target.value })}/></label>
+        <button type="submit" disabled={busy}>{busy ? "Checking…" : "Sign in"}</button>
+      </form>}
+
       <section className="market-hub-tools">
         <div><p className="market-hub-kicker">APP DIRECTORY</p><h2>Your connected marketplace apps</h2></div>
-        <button onClick={() => setShowForm(!showForm)}>{showForm ? "Close form" : "+ Add mini-app link"}</button>
+        {isAdmin && <button onClick={() => setShowForm(!showForm)}>{showForm ? "Close form" : "+ Add mini-app link"}</button>}
       </section>
-      {showForm && <form className="market-app-form" onSubmit={addApp}>
-        <label>App name<input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Example: MEA BOKO Logistics"/></label>
-        <label>App link<input required type="url" value={form.url} onChange={e=>setForm({...form,url:e.target.value})} placeholder="https://your-app.example"/></label>
-        <label>Category<input value={form.category} onChange={e=>setForm({...form,category:e.target.value})} placeholder="Business service"/></label>
-        <label>Description<input value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="What this app does"/></label>
-        <button type="submit">Save app link</button>
+      {showForm && isAdmin && <form className="market-app-form" onSubmit={addApp}>
+        <label>App name<input required maxLength="100" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Example: MEA BOKO Logistics"/></label>
+        <label>App link<input required value={form.url} onChange={e=>setForm({...form,url:e.target.value})} placeholder="https://your-app.example or #route"/></label>
+        <label>Category<input maxLength="60" value={form.category} onChange={e=>setForm({...form,category:e.target.value})} placeholder="Business service"/></label>
+        <label>Description<input maxLength="500" value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="What this app does"/></label>
+        <button type="submit" disabled={busy}>{busy ? "Saving…" : "Save app link"}</button>
       </form>}
       <div className="market-hub-search"><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search apps, services or categories…"/><span>{visible.length} apps</span></div>
       <nav className="market-hub-filters">{categories.map(item=><button className={category===item?"active":""} key={item} onClick={()=>setCategory(item)}>{item}</button>)}</nav>
       <div className="market-app-grid">{visible.map(app=><article className="market-app-card" key={app.id}>
         <div className="market-app-card-top"><span>MB</span><small>{app.category}</small></div>
         <h3>{app.name}</h3><p>{app.description}</p>
-        <a href={app.url} target={app.internal ? undefined : "_blank"} rel={app.internal ? undefined : "noreferrer"}>{app.internal ? "OPEN MODULE" : "OPEN APP LINK"} ↗</a>
+        <div className="market-app-card-actions"><a href={app.url} target={app.internal ? undefined : "_blank"} rel={app.internal ? undefined : "noreferrer"}>{app.internal ? "OPEN MODULE" : "OPEN APP LINK"} ↗</a>
+          {isAdmin && app.source === "database" && <button onClick={() => removeApp(app)} disabled={busy}>Remove</button>}
+          {app.source === "device" && <small>Saved on this device only</small>}
+        </div>
       </article>)}</div>
       {!visible.length && <p className="market-hub-empty">No apps match this search.</p>}
       <p className="market-hub-notice">{notice}</p>
-      <section className="market-hub-note"><strong>Integration note</strong><p>This first directory stores custom links in this browser. It does not copy external app source code, databases, user accounts or payment systems. Full integrations require each app's authorized API or backend connection.</p></section>
+      <section className="market-hub-note"><strong>Integration note</strong><p>The shared directory synchronizes app names and links across devices. It links to external apps; it does not copy their source code, databases, user accounts or payment systems. Existing device-only links remain visible on the device where they were saved.</p></section>
     </main>
   </div>;
 }
