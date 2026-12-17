@@ -35,7 +35,14 @@ begin
         work_email is null
         or (
           work_email = lower(btrim(work_email))
-          and work_email ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+
+          and work_email ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'
+        )
+      );
+  end if;
+end;
+$migration$;
+
+create unique index if not exists developer_profiles_work_email_lower_uidx
   on public.developer_profiles (lower(work_email))
   where work_email is not null and btrim(work_email) <> '';
 
