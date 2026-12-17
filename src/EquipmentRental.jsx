@@ -11,6 +11,9 @@ const daysBetween = (start, end) => {
 
 export default function EquipmentRental({ onBack }) {
   const [session, setSession] = useState(null);
+  const [authEmail, setAuthEmail] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [authMode, setAuthMode] = useState("signin");
   const [listings, setListings] = useState([]);
   const [listingId, setListingId] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -53,6 +56,18 @@ export default function EquipmentRental({ onBack }) {
   const selected = useMemo(() => listings.find(item => item.id === listingId), [listings, listingId]);
   const rentalDays = daysBetween(startDate, endDate);
   const estimate = selected && selected.price_period === "day" ? Number(selected.price_etb) * rentalDays : null;
+
+  async function signIn(event) {
+    event.preventDefault();
+    if (!supabase) return;
+    setBusy(true);
+    const result = authMode === "signup"
+      ? await supabase.auth.signUp({ email: authEmail, password: authPassword })
+      : await supabase.auth.signInWithPassword({ email: authEmail, password: authPassword });
+    setBusy(false);
+    if (result.error) setNotice(result.error.message);
+    else setNotice(authMode === "signup" ? "Account created. Check your email if confirmation is required, then sign in." : "Signed in. You can now submit your rental request.");
+  }
 
   async function submitRequest(event) {
     event.preventDefault();
@@ -142,7 +157,7 @@ export default function EquipmentRental({ onBack }) {
           <div style={{ marginTop: 4 }}>Requested duration: {rentalDays || "—"} day(s)</div>
           {estimate !== null && rentalDays > 0 && <div>Indicative equipment rate × days: ETB {estimate.toLocaleString("en-ET")}. Provider confirmation required; this is not a final quote.</div>}
         </div>
-        {!session && <p style={{ color: "#64748b", fontSize: 12, margin: 0 }}>Sign in to submit a private request. Your inquiry will only be visible to you, the listing owner and authorized administrators under the existing database access rules.</p>}
+        {!session && <div style={{ display: "grid", gap: 10, padding: 12, border: "1px solid #dbe3ed", borderRadius: 10 }}><strong style={{ fontSize: 14 }}>Sign in to submit your request</strong><label style={field}>Email<input type="email" required value={authEmail} onChange={e => setAuthEmail(e.target.value)} style={control} placeholder="you@example.com"/></label><label style={field}>Password<input type="password" required minLength={6} value={authPassword} onChange={e => setAuthPassword(e.target.value)} style={control} placeholder="At least 6 characters"/></label><button type="button" onClick={signIn} disabled={busy} style={{ background: "#123b5d", color: "#fff", border: 0, borderRadius: 8, padding: 11, fontWeight: 700 }}>{busy ? "Please wait…" : authMode === "signup" ? "Create account" : "Sign in"}</button><button type="button" onClick={() => setAuthMode(authMode === "signin" ? "signup" : "signin")} style={{ background: "transparent", border: 0, color: "#17456a", cursor: "pointer" }}>{authMode === "signin" ? "New user? Create an account" : "Already registered? Sign in"}</button><p style={{ color: "#64748b", fontSize: 11, margin: 0 }}>Your inquiry is private under the existing database access rules.</p></div>}
         {notice && <div role="status" style={{ background: "#f1f5f9", padding: 11, borderRadius: 8, color: "#334155", fontSize: 13 }}>{notice}</div>}
         <button type="submit" disabled={busy || submitted || !listings.length} style={{ background: busy || submitted || !listings.length ? "#94a3b8" : "#b58a36", color: "#071d36", border: 0, borderRadius: 9, padding: 14, fontWeight: 800, cursor: busy || submitted || !listings.length ? "not-allowed" : "pointer" }}>{busy ? "Sending request…" : submitted ? "Request submitted" : session ? "Send private rental request" : "Sign in to request"}</button>
         <a href="#construction-equipment" style={{ textAlign: "center", color: "#17456a", fontSize: 13 }}>Browse or post equipment offers</a>
