@@ -168,7 +168,7 @@ export default function MarketplaceHub({ onBack }) {
       <div className="market-app-grid">{visible.map(app=><article className="market-app-card" key={app.id}>
         <div className="market-app-card-top"><span>MB</span><small>{app.category}</small></div>
         <h3>{app.name}</h3><p>{app.description}</p>
-        <div className="market-app-card-actions">{app.slug === "equipment-knowledge-centre-base44" ? <button type="button" className="market-embed-launch" onClick={() => { setEmbeddedApp(app); window.scrollTo({ top: 0, behavior: "smooth" }); }}>OPEN INSIDE MARKETPLACE</button> : <a href={app.url} target={app.internal ? undefined : "_blank"} rel={app.internal ? undefined : "noreferrer"}>{app.internal ? "OPEN MODULE" : "OPEN APP LINK"} ↗</a>}
+        <div className="market-app-card-actions">{app.internal ? <a href={app.url}>OPEN MODULE ↗</a> : <><button type="button" className="market-embed-launch" onClick={() => { setEmbeddedApp(app); window.scrollTo({ top: 0, behavior: "smooth" }); }}>OPEN INSIDE MARKETPLACE</button><a href={app.url} target="_blank" rel="noreferrer">OPEN FULL APP ↗</a></>}
           {isAdmin && app.source === "database" && <button onClick={() => removeApp(app)} disabled={busy}>Remove</button>}
           {app.source === "device" && <small>Saved on this device only</small>}
         </div>
