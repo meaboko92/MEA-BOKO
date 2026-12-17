@@ -21,6 +21,7 @@ export default function MarketplaceHub({ onBack }) {
   const [session, setSession] = useState(null);
   const [auth, setAuth] = useState({ email: "", password: "" });
   const [busy, setBusy] = useState(false);
+  const [embeddedApp, setEmbeddedApp] = useState(null);
   const [notice, setNotice] = useState("Directory links are shared across devices. Only trusted MEA BOKO administrators can change the central directory.");
   const [form, setForm] = useState({ name: "", url: "", category: "Business service", description: "" });
   const isAdmin = session?.user?.app_metadata?.role === "admin";
@@ -159,10 +160,15 @@ export default function MarketplaceHub({ onBack }) {
       </form>}
       <div className="market-hub-search"><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search apps, services or categories…"/><span>{visible.length} apps</span></div>
       <nav className="market-hub-filters">{categories.map(item=><button className={category===item?"active":""} key={item} onClick={()=>setCategory(item)}>{item}</button>)}</nav>
+      {embeddedApp && <section className="market-embedded-app" aria-label="Embedded mini-app">
+        <div className="market-embedded-app-head"><div><p className="market-hub-kicker">CONNECTED MINI-APP</p><h2>{embeddedApp.name}</h2></div><div className="market-embedded-app-actions"><a href={embeddedApp.url} target="_blank" rel="noreferrer">Open in new tab ↗</a><button type="button" onClick={() => setEmbeddedApp(null)}>Close</button></div></div>
+        <p className="market-embedded-help">If the app does not appear here, its hosting security settings may prevent embedding. Use “Open in new tab” to access the full app.</p>
+        <iframe className="market-embedded-frame" src={embeddedApp.url} title={embeddedApp.name} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="fullscreen; clipboard-read; clipboard-write" allowFullScreen />
+      </section>}
       <div className="market-app-grid">{visible.map(app=><article className="market-app-card" key={app.id}>
         <div className="market-app-card-top"><span>MB</span><small>{app.category}</small></div>
         <h3>{app.name}</h3><p>{app.description}</p>
-        <div className="market-app-card-actions"><a href={app.url} target={app.internal ? undefined : "_blank"} rel={app.internal ? undefined : "noreferrer"}>{app.internal ? "OPEN MODULE" : "OPEN APP LINK"} ↗</a>
+        <div className="market-app-card-actions">{app.slug === "equipment-knowledge-centre-base44" ? <button type="button" className="market-embed-launch" onClick={() => { setEmbeddedApp(app); window.scrollTo({ top: 0, behavior: "smooth" }); }}>OPEN INSIDE MARKETPLACE</button> : <a href={app.url} target={app.internal ? undefined : "_blank"} rel={app.internal ? undefined : "noreferrer"}>{app.internal ? "OPEN MODULE" : "OPEN APP LINK"} ↗</a>}
           {isAdmin && app.source === "database" && <button onClick={() => removeApp(app)} disabled={busy}>Remove</button>}
           {app.source === "device" && <small>Saved on this device only</small>}
         </div>
