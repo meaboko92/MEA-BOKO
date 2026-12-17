@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import "./developer-studio.css";
+import DeveloperOperations from "./DeveloperOperations.jsx";
 
 const areas = [
   { title: "Application workspace", detail: "Plan modules, inspect source files and prepare implementation tasks.", tag: "BUILD" },
@@ -64,6 +65,7 @@ export default function DeveloperStudio({ onBack }) {
     <section className="ds-area-grid">
       {areas.map((area) => <article className="ds-card" key={area.title}><span>{area.tag}</span><h2>{area.title}</h2><p>{area.detail}</p></article>)}
     </section>
+    <DeveloperOperations />
     <section className="ds-section">
       <div className="ds-section-head"><div><p className="ds-kicker">CONNECTED SERVICES</p><h2>Integration directory</h2></div><span>Existing systems retained</span></div>
       <div className="ds-integration-grid">
