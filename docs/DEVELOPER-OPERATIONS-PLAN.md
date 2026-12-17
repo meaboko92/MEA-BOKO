@@ -116,3 +116,22 @@ The feature branch now contains:
 ### Verification status
 
 GitHub Actions run #3 completed successfully for commit bff823dd053696bacad0150c09cc0b01e8b47f2d. The workflow completed dependency installation and the Vite production build. This verifies compilation/build only; it does not replace browser QA, authorization testing, backend persistence testing, or administrator review. The PR remains a draft and is not production-ready.
+
+
+## Backend implementation update — migration staged, not applied
+
+The feature branch now also includes:
+- `supabase/migrations/20261217170000_developer_operations_foundation.sql`: additive schema for developer profiles, onboarding items, handover notes, access requests, and restricted audit history.
+- Administrator-only RLS policies reuse the existing `public.mea_is_admin()` check based on trusted `app_metadata`.
+- Authenticated-role table grants are paired with RLS; no anonymous table access is granted.
+- Audit records are written by a narrowly scoped trigger function. Direct API execution is revoked.
+- Access requests record decisions only; they do not provision external accounts or permissions.
+- `src/DeveloperOperations.jsx` now uses the existing `src/lib/supabase.js` client, loads team records and onboarding items, and reads task counts from the existing `super_ai_tasks` table for linked Auth users.
+
+### Deployment and verification boundary
+
+- The migration file is committed to this feature branch but has **not** been applied to the live Supabase database.
+- The UI will show a backend-not-ready message until the migration is applied to the MEA BOKO SUPER APP project.
+- No staff records have been inserted; no user IDs have been linked; no invitations or provider permissions have been granted.
+- Latest GitHub Actions run has not yet reported a completed result. Verify the build after the latest commit before considering merge.
+- Database migration execution, RLS behavior tests, browser QA, and production deployment remain pending owner approval and verification.
