@@ -17,6 +17,7 @@ export default function DeveloperOperations() {
   const [members, setMembers] = useState([]);
   const [onboarding, setOnboarding] = useState([]);
   const [tasks, setTasks] = useState([]);
+  const [taskMessage, setTaskMessage] = useState("");
   const [form, setForm] = useState(emptyForm);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -31,20 +32,42 @@ export default function DeveloperOperations() {
       return;
     }
     setBusy(true);
-    const [profileResult, onboardingResult, taskResult] = await Promise.all([
+    const [profileResult, onboardingResult] = await Promise.all([
       supabase.from("developer_profiles").select("*").order("created_at", { ascending: false }),
-      supabase.from("developer_onboarding_items").select("*").order("created_at", { ascending: true }),
-      supabase.from("super_ai_tasks").select("id,assigned_to,status,title,department_key,due_at").limit(1000)
+      supabase.from("developer_onboarding_items").select("*").order("created_at", { ascending: true })
     ]);
-    const error = profileResult.error || onboardingResult.error || taskResult.error;
-    if (error) {
-      setMessage("Developer Operations backend is not ready. Apply the reviewed database migration, then refresh. Details: " + error.message);
+    const coreError = profileResult.error || onboardingResult.error;
+    if (coreError) {
+      setMessage("Developer Operations profile backend is not ready. Apply the reviewed database migration, then refresh. Details: " + coreError.message);
       setBusy(false);
       return;
     }
     setMembers(profileResult.data || []);
     setOnboarding(onboardingResult.data || []);
-    setTasks(taskResult.data || []);
+
+    // Fetch every task page so workload totals are not silently capped at 1,000.
+    const pageSize = 1000;
+    const allTasks = [];
+    let from = 0;
+    let taskError = null;
+    while (true) {
+      const { data, error } = await supabase
+        .from("super_ai_tasks")
+        .select("id,assigned_to,status,title,department_key,due_at")
+        .order("id", { ascending: true })
+        .range(from, from + pageSize - 1);
+      if (error) {
+        taskError = error;
+        break;
+      }
+      allTasks.push(...(data || []));
+      if (!data || data.length < pageSize) break;
+      from += pageSize;
+    }
+    setTasks(allTasks);
+    setTaskMessage(taskError
+      ? "Task workload is temporarily unavailable: " + taskError.message
+      : "");
     setMessage("");
     setBusy(false);
   }, []);
@@ -98,7 +121,7 @@ export default function DeveloperOperations() {
     setBusy(true); setMessage("");
     const payload = {
       display_name: form.name.trim(),
-      work_email: form.email.trim().toLowerCase() || null,
+      work_email: form.email.trim() ? form.email.trim().toLowerCase() : null,
       role_title: form.role,
       specialties: form.specialties.split(",").map((item) => item.trim()).filter(Boolean),
       created_by: session.user.id,
@@ -210,7 +233,7 @@ export default function DeveloperOperations() {
                   </div>
                   <div className="do-workload-live">
                     <strong>Assigned tasks</strong>
-                    {counts ? <span>{counts.open} open · {counts.in_progress} in progress · {counts.blocked} blocked · {counts.completed} completed</span> : <span>No Super App account linked yet. Task totals will appear after the profile is linked to an Auth user.</span>}
+                    {taskMessage ? <span>{taskMessage}</span> : counts ? <span>{counts.open} open · {counts.in_progress} in progress · {counts.blocked} blocked · {counts.completed} completed</span> : <span>No Super App account linked yet. Task totals will appear after the profile is linked to an Auth user.</span>}
                   </div>
                 </article>;
               })}
