@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { supabase } from "./lib/supabase.js";
 import "./marketplace-hub.css";
 import GoogleMapsExplorer from "./GoogleMapsExplorer.jsx";
+import MarketplaceListingsMap from "./MarketplaceListingsMap.jsx";
 
 const starterApps = [
   { id: "local-market", name: "MEA BOKO Local Market", url: "#sell-rent", category: "Local marketplace", description: "Buy, sell and rent approved goods, property, vehicles and services.", internal: true },
@@ -141,6 +142,7 @@ export default function MarketplaceHub({ onBack }) {
       </section>
 
       <GoogleMapsExplorer />
+      <MarketplaceListingsMap />
 
       {showLogin && !isAdmin && <form className="market-admin-panel" onSubmit={signIn}>
         <strong>Administrator sign in</strong>
