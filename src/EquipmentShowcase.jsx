@@ -14,7 +14,7 @@ const filters = ["All", "Excavators", "Loaders", "Earthmoving", "Trucks", "Works
 
 const serviceCards = [
   { title: "Workshop & maintenance", detail: "Find repair, inspection and scheduled servicing providers.", image: "https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1000&q=85", category: "Services", query: "workshop" },
-  { title: "Equipment rental & lease", detail: "Find machinery offers or post availability with rental terms.", image: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1000&q=85", category: "Heavy machinery", mode: "Rent" },
+  { title: "Equipment rental & lease", detail: "Find machinery offers or post availability with rental terms.", image: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1000&q=85", category: "Heavy machinery", mode: "Rent & Lease" },
   { title: "Spare parts & attachments", detail: "Browse listed components, tools and accessories.", image: "https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=1000&q=85", category: "Heavy machinery", query: "parts" }
 ];
 
