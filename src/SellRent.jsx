@@ -46,7 +46,7 @@ export default function SellRent({ onBack, initialCategory = "All" }) {
       .order("created_at", { ascending: false });
     if (error) setNotice("Marketplace database is not ready yet. Apply the Sell & Rent migration in the MEA BOKO Super App Supabase project.");
     else {
-      setListings((data || []).filter(x => x.status === "published" || x.seller_id === session?.user?.id).map(x => ({ ...x, imageUrl: x.sell_rent_listing_images?.length ? supabase.storage.from("sell-rent-images").getPublicUrl(x.sell_rent_listing_images.sort((a,b)=>a.sort_order-b.sort_order)[0].storage_path).data.publicUrl : "" })));
+      setListings((data || []).filter(x => x.status === "published" || x.seller_id === session?.user?.id).map(x => { const images = [...(x.sell_rent_listing_images || [])].sort((a,b)=>a.sort_order-b.sort_order).map(image => supabase.storage.from("sell-rent-images").getPublicUrl(image.storage_path).data.publicUrl).filter(Boolean); return { ...x, imageUrls: images, imageUrl: images[0] || "" }; }));
       setNotice((data || []).length ? "" : "No published listings yet. Be the first to post an item.");
     }
   }
