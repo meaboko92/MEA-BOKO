@@ -13,13 +13,13 @@ const gallery = [
 const filters = ["All", "Excavators", "Loaders", "Earthmoving", "Trucks", "Workshop", "Parts", "Fleet"];
 
 const serviceCards = [
-  { title: "Workshop & maintenance", detail: "Showcase repair, inspection and scheduled servicing services.", image: "https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1000&q=85", category: "Workshop" },
-  { title: "Equipment rental & lease", detail: "Find machinery offers or post availability with rental terms.", image: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1000&q=85", category: "Heavy machinery" },
-  { title: "Spare parts & attachments", detail: "List components, tools, buckets, tyres and accessories.", image: "https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=1000&q=85", category: "Parts" }
+  { title: "Workshop & maintenance", detail: "Find repair, inspection and scheduled servicing providers.", image: "https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1000&q=85", category: "Services", query: "workshop" },
+  { title: "Equipment rental & lease", detail: "Find machinery offers or post availability with rental terms.", image: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1000&q=85", category: "Heavy machinery", mode: "Rent" },
+  { title: "Spare parts & attachments", detail: "Browse listed components, tools and accessories.", image: "https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=1000&q=85", category: "Heavy machinery", query: "parts" }
 ];
 
 
-export default function EquipmentShowcase() {
+export default function EquipmentShowcase({ onBrowseMarketplace }) {
   const [active, setActive] = useState("All");
   const [selected, setSelected] = useState(null);
   const items = useMemo(() => active === "All" ? gallery : gallery.filter(item => item.category === active), [active]);
@@ -41,7 +41,7 @@ export default function EquipmentShowcase() {
     <div className="eq-showcase-head"><div><h3>Photo room & product showcase</h3><p>Tap any image to view it larger.</p></div><span className="eq-showcase-kicker">{items.length} PHOTOS</span></div>
     <div className="eq-showcase-filters">{filters.map(filter=><button key={filter} className={active===filter?"active":""} onClick={()=>setActive(filter)}>{filter}</button>)}</div>
     <div className="eq-showcase-grid">{items.map(item=><button type="button" className="eq-showcase-card" key={item.title} onClick={()=>setSelected(item)}><img src={item.image} alt={item.title} loading="lazy"/><div><small>{item.category}</small><b>{item.title}</b><span>{item.detail}</span></div></button>)}</div>
-    <div className="eq-showcase-head"><div><h3>Workshop, rental & parts services</h3><p>Photo-led service categories for buyers, owners and service providers.</p></div></div><div className="eq-service-grid">{serviceCards.map(card=><article className="eq-service-card" key={card.title}><img src={card.image} alt={card.title} loading="lazy"/><div><h4>{card.title}</h4><p>{card.detail}</p><a href="#sr-listings">Browse marketplace</a></div></article>)}</div>
+    <div className="eq-showcase-head"><div><h3>Workshop, rental & parts services</h3><p>Photo-led service categories for buyers, owners and service providers.</p></div></div><div className="eq-service-grid">{serviceCards.map(card=><article className="eq-service-card" key={card.title}><img src={card.image} alt={card.title} loading="lazy"/><div><h4>{card.title}</h4><p>{card.detail}</p><a href="#sr-listings" onClick={event => { event.preventDefault(); onBrowseMarketplace?.(card); }}>Browse marketplace</a></div></article>)}</div>
     <div className="eq-showcase-bottom"><p><b>Have equipment or workshop photos?</b><br/>Use “Post listing” below to add your equipment photos, details and contact information to the marketplace.</p><a href="#sr-listings">VIEW EQUIPMENT OFFERS ↓</a></div>
     {selected&&<div className="eq-lightbox" role="dialog" aria-modal="true" aria-label={selected.title} onClick={()=>setSelected(null)}><div className="eq-lightbox-inner" onClick={e=>e.stopPropagation()}><img src={selected.image} alt={selected.title}/><div className="eq-lightbox-caption"><div><b>{selected.title}</b><span>{selected.detail}</span></div><button onClick={()=>setSelected(null)}>Close ✕</button></div></div></div>}
   </section>;
