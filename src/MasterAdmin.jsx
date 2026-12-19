@@ -48,7 +48,8 @@ export default function MasterAdmin({onBack}) {
    supabase.from("social_posts").select("id,title,body,platform_targets,status,created_at").eq("status","pending_approval").order("created_at").limit(50),
    supabase.from("sell_rent_listings").select("id,seller_id,title,category,offer_type,price_etb,price_period,city,region,description,contact_phone,created_at").eq("status","pending").order("created_at").limit(100),
    supabase.from("provider_verification_applications").select("*").eq("status","pending").order("created_at").limit(100),
-   supabase.from("super_ai_admin_activity").select("*").order("created_at",{ascending:false}).limit(30),\n   supabase.from("provider_verification_reviews").select("*").order("created_at",{ascending:false}).limit(50)
+   supabase.from("super_ai_admin_activity").select("*").order("created_at",{ascending:false}).limit(30),
+   supabase.from("provider_verification_reviews").select("*").order("created_at",{ascending:false}).limit(50)
   ]);
   if(t.error)setNotice("Task register unavailable: "+t.error.message);else setTasks(t.data||[]);
   setApprovals(p.error?[]:(p.data||[]));setListingApprovals(l.error?[]:(l.data||[]));setVerificationApplications(v.error?[]:(v.data||[]));setVerificationHistory(h.error?[]:(h.data||[]));setActivity(a.error?[]:(a.data||[]));
