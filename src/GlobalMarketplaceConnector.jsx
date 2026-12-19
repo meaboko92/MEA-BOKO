@@ -31,7 +31,7 @@ export default function GlobalMarketplaceConnector({ onBack }) {
       const [{ data: authData }, { data, error }] = await Promise.all([
         supabase.auth.getUser(),
         supabase.from("global_marketplace_connectors")
-          .select("provider_key,display_name,website_url,directions,connection_status,is_enabled,public_notes")
+          .select("id,provider_key,display_name,website_url,directions,connection_status,is_enabled,public_notes")
           .eq("is_visible", true).order("display_name")
       ]);
       if (!active) return;
