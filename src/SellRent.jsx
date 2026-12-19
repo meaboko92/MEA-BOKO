@@ -81,8 +81,8 @@ export default function SellRent({ onBack, initialCategory = "All" }) {
       form.brand_model && "Brand / model: " + form.brand_model.trim(),
       form.part_number && "Part number: " + form.part_number.trim(),
       form.condition && ["Heavy machinery", "Services"].includes(form.category) && "Condition: " + form.condition,
-    ].filter(Boolean).join("\\n");
-    const listingDescription = [specialistDetails, form.description.trim()].filter(Boolean).join("\\n\\n");
+    ].filter(Boolean).join("\n");
+    const listingDescription = [specialistDetails, form.description.trim()].filter(Boolean).join("\n\n");
     if (!supabase) {
       const next = [{ ...form, description: listingDescription, id: "local-" + Date.now(), price_etb: Number(form.price_etb), status: "preview" }, ...listings];
       setListings(next);
