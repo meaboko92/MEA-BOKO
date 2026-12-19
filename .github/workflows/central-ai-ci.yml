@@ -32,6 +32,9 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
+      - name: Test Central AI gateway
+        run: node --test functions/central-ai-gateway/index.test.js
+
       - name: Build central application
         run: npm run build
         env:
