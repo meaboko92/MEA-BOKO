@@ -90,7 +90,7 @@ export default function MasterAdmin({onBack}) {
  }
  async function reviewListing(item,approve){
   if(!isAdmin)return;setBusy(true);
-  const {error}=await supabase.from("sell_rent_listings").update({status:approve?"published":"rejected",updated_at:new Date().toISOString()}).eq("id",item.id).eq("status","pending");
+  const reviewedAt=new Date().toISOString();const reviewNote=approve?"Approved by MEA BOKO administrator. Your listing is now published.":"Not approved. Please review your listing details and submit an updated version for another review.";const {error}=await supabase.from("sell_rent_listings").update({status:approve?"published":"rejected",reviewed_at:reviewedAt,review_note:reviewNote,updated_at:reviewedAt}).eq("id",item.id).eq("status","pending");
   if(error)setNotice("Provider listing review failed: "+error.message);else{await audit(approve?"PROVIDER_LISTING_APPROVED":"PROVIDER_LISTING_REJECTED","sell_rent_listing",item.id,{title:item.title||"Untitled"});setNotice(approve?"Provider listing approved and published.":"Provider listing rejected.");await refresh(session.user);}setBusy(false);
  }
  async function reviewPost(post,approve){
