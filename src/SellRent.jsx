@@ -120,7 +120,7 @@ export default function SellRent({ onBack, initialCategory = "All" }) {
         price_etb:Number(form.price_etb), price_period:form.price_period,
         city:form.city.trim(), region:form.region.trim() || null,
         description:listingDescription, contact_phone:form.contact_phone.trim() || null,
-        status:"pending"
+        status:"pending", reviewed_at:null, review_note:null
       }).eq("id",editingListingId).eq("seller_id",session.user.id);
       if (!error && photos.length) {
         const uploaded=[];
