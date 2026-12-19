@@ -36,6 +36,30 @@ export default function MarketplaceListingsMap() {
   const [category, setCategory] = useState("All");
   const [notice, setNotice] = useState("Loading published listings with saved map coordinates…");
   const [mapError, setMapError] = useState("");
+  const [userLocation, setUserLocation] = useState(null);
+  const [radiusKm, setRadiusKm] = useState("10");
+  const [locationBusy, setLocationBusy] = useState(false);
+
+  const distanceKm = (a, b) => {
+    const rad = value => value * Math.PI / 180;
+    const dLat = rad(Number(b.latitude) - a.latitude);
+    const dLon = rad(Number(b.longitude) - a.longitude);
+    const x = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.latitude)) * Math.cos(rad(Number(b.latitude))) * Math.sin(dLon / 2) ** 2;
+    return 6371 * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+  };
+
+  function findNearby() {
+    if (!navigator.geolocation) { setNotice("Location services are not available in this browser."); return; }
+    setLocationBusy(true);
+    navigator.geolocation.getCurrentPosition(position => {
+      setUserLocation({ latitude: position.coords.latitude, longitude: position.coords.longitude });
+      setLocationBusy(false);
+      setNotice("Nearby search is active. Your location is used only in this browser session.");
+    }, error => {
+      setLocationBusy(false);
+      setNotice(error.code === 1 ? "Location permission was not granted. You can still browse all map listings." : "Could not determine your location. Please try again.");
+    }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
+  }
 
   useEffect(() => {
     let active = true;
@@ -67,7 +91,11 @@ export default function MarketplaceListingsMap() {
     return () => { active = false; };
   }, []);
 
-  const visible = useMemo(() => listings.filter(item => category === "All" || item.category === category), [listings, category]);
+  const visible = useMemo(() => listings.filter(item => {
+    if (category !== "All" && item.category !== category) return false;
+    if (userLocation && radiusKm !== "all" && distanceKm(userLocation, item) > Number(radiusKm)) return false;
+    return true;
+  }), [listings, category, userLocation, radiusKm]);
   const categories = useMemo(() => ["All", ...new Set(listings.map(item => item.category).filter(Boolean))], [listings]);
 
   useEffect(() => {
@@ -112,7 +140,7 @@ export default function MarketplaceListingsMap() {
       setMapError("");
     }).catch(() => setMapError("The map library could not load. Check your internet connection and try again."));
     return () => { active = false; };
-  }, [visible]);
+  }, [visible, userLocation]);
 
   useEffect(() => () => {
     if (mapRef.current) {
@@ -129,9 +157,9 @@ export default function MarketplaceListingsMap() {
         {categories.map(value => <option key={value} value={value}>{value === "All" ? "All categories" : value}</option>)}
       </select>
     </div>
-    <p style={{ color: "#617785", fontSize: 13 }}>{notice}</p>
+    <p style={{ color: "#617785", fontSize: 13 }}>{notice} {userLocation && <strong>{visible.length} listing(s) in selected radius.</strong>}</p>
     {mapError && <p role="alert" style={{ color: "#9b342d" }}>{mapError}</p>}
     <div ref={mapElement} style={{ width: "100%", height: 390, borderRadius: 12, overflow: "hidden", background: "#e8eef0" }} />
-    <p style={{ fontSize: 11, color: "#71818b", marginBottom: 0 }}>Only published listings with valid coordinates appear. Map tiles are provided by OpenStreetMap; directions open in Google Maps.</p>
+    <p style={{ fontSize: 11, color: "#71818b", marginBottom: 0 }}>Only published listings with valid coordinates appear. Nearby search requires your permission and keeps your location in this browser session. Map tiles are provided by OpenStreetMap; directions open in Google Maps.</p>
   </section>;
 }
