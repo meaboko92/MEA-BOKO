@@ -137,7 +137,7 @@ export default function MarketplaceHub({ onBack }) {
         <p className="market-hub-kicker">ONE MARKETPLACE · MANY CONNECTED APPS</p>
         <h1>MEA BOKO <em>MARKETPLACE</em></h1>
         <p>One entry point for Ethiopia's local market, international trade, machinery and connected mini-apps.</p>
-        <div className="market-hub-actions"><a href="#sell-rent">Open Local Buy / Sell / Rent</a><a href="#construction-equipment">Open Equipment Market</a></div>
+        <div className="market-hub-actions"><a href="#sell-rent">Open Local Buy / Sell / Rent</a><a href="#construction-equipment">Open Equipment Market</a><a href="#global-marketplace">Open Global Import / Export Connector</a></div>
       </section>
 
       <GoogleMapsExplorer />
