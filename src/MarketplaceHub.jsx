@@ -140,6 +140,19 @@ export default function MarketplaceHub({ onBack }) {
         <div className="market-hub-actions"><a href="#sell-rent">Open Local Buy / Sell / Rent</a><a href="#construction-equipment">Open Equipment Market</a></div>
       </section>
 
+      <section className="market-hub-tools market-central-ai" aria-label="Central AI marketplace coordination">
+        <div>
+          <p className="market-hub-kicker">MEA BOKO SUPER CENTRAL AI</p>
+          <h2>Marketplace operations, coordinated</h2>
+          <p>Open the Central AI command hub for marketplace support, trade coordination and connected specialist departments. Existing listing, account and approval workflows remain in their own modules.</p>
+        </div>
+        <div className="market-hub-actions">
+          <a href="#central-ai">Open Central AI command hub ↗</a>
+          <a href="#sell-rent">Manage Buy / Sell / Rent ↗</a>
+          <a href="#construction-equipment">Open Equipment Market ↗</a>
+        </div>
+      </section>
+
       <GoogleMapsExplorer />
 
       {showLogin && !isAdmin && <form className="market-admin-panel" onSubmit={signIn}>
