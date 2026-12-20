@@ -48,3 +48,22 @@
 .sr-photo-preview figcaption{display:flex;justify-content:space-between;align-items:center;gap:6px}
 .sr-photo-preview figcaption button{border:0;background:#f4e9e7;color:#9b4038;border-radius:5px;padding:4px 7px;font-size:10px;font-weight:700;cursor:pointer}
 .sr-upload-zone:focus-within{outline:2px solid #c49a42;outline-offset:2px}
+
+
+/* Optional administrator-only page editor */
+.sr-admin-studio{max-width:920px;margin:24px auto;padding:24px;background:#fff;border:1px solid #e1e9ec;border-radius:14px;box-shadow:0 12px 34px rgba(9,45,70,.08)}
+.sr-admin-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+.sr-admin-head small{font-size:10px;letter-spacing:.16em;font-weight:800;color:#a17b2a}
+.sr-admin-head h2{margin:7px 0;color:#092d46;font:800 25px Manrope,Arial}
+.sr-admin-head p{margin:0;color:#71858e;font-size:12px;line-height:1.6}
+.sr-admin-head>span{background:#f8f1df;color:#806324;padding:7px 10px;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap}
+.sr-admin-studio form{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+.sr-admin-studio form>label{display:block;font-size:11px;font-weight:700;color:#49616c}
+.sr-admin-studio form>label:nth-of-type(4),.sr-admin-studio form>label:nth-of-type(5),.sr-admin-preview,.sr-admin-studio .sr-submit,.sr-admin-studio .sr-form-note{grid-column:1/-1}
+.sr-admin-studio input,.sr-admin-studio textarea{display:block;width:100%;margin-top:6px;border:1px solid #d7e1e5;border-radius:7px;padding:11px;font:13px 'DM Sans',Arial;color:#16384a;background:white}
+.sr-admin-preview{padding:16px;background:#f4f7f8;border-radius:9px;margin:8px 0}
+.sr-admin-preview>b{font-size:10px;color:#a17b2a;text-transform:uppercase;letter-spacing:.12em}
+.sr-admin-preview h3{margin:9px 0;color:#092d46;font:800 21px Manrope,Arial}
+.sr-admin-preview h3 em{color:#16836c;font-style:normal}
+.sr-admin-preview p{margin:0;color:#71858e;font-size:12px;line-height:1.6}
+@media(max-width:620px){.sr-admin-studio{margin:16px;padding:16px}.sr-admin-studio form{grid-template-columns:1fr}.sr-admin-studio form>label,.sr-admin-preview,.sr-admin-studio .sr-submit,.sr-admin-studio .sr-form-note{grid-column:1}.sr-admin-head{display:block}.sr-admin-head>span{display:inline-block;margin-top:10px}}
