@@ -15,6 +15,29 @@ const samples = [
 const money = n => new Intl.NumberFormat("en-ET", { maximumFractionDigits: 0 }).format(Number(n) || 0);
 const emptyForm = { title: "", category: "Property", offer_type: "Sale", price_etb: "", price_period: "one-time", city: "Addis Ababa", region: "Addis Ababa", provider_name: "", service_type: "", brand_model: "", part_number: "", condition: "New", working_hours: "", service_area: "", description: "", contact_phone: "" };
 
+function ListingPhoto({ item }) {
+  const images = (item.imageUrls?.length ? item.imageUrls : item.imageUrl ? [item.imageUrl] : []).filter(Boolean);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const activeImage = images[activeIndex] || "";
+  const photoClass = item.category === "Vehicles" ? "car" : item.category === "Heavy machinery" ? "machine" : item.category === "Business" ? "shop" : "home";
+
+  function movePhoto(event, direction) {
+    event.stopPropagation();
+    setActiveIndex(current => (current + direction + images.length) % images.length);
+  }
+
+  return <div className={"sr-photo " + photoClass + (activeImage ? " has-photo" : " no-photo")}
+    style={activeImage ? { backgroundImage: `linear-gradient(180deg,rgba(5,22,35,.05),rgba(5,22,35,.35)),url("${activeImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : {}}>
+    <span>{item.category}</span><b>{item.offer_type}</b>
+    {!activeImage && <span className="sr-photo-empty">Seller photo not uploaded</span>}
+    {images.length > 1 && <div className="sr-photo-gallery" aria-label={`Photo ${activeIndex + 1} of ${images.length}`}>
+      <button type="button" onClick={event => movePhoto(event, -1)} aria-label="Previous seller photo">‹</button>
+      <span>{activeIndex + 1} / {images.length}</span>
+      <button type="button" onClick={event => movePhoto(event, 1)} aria-label="Next seller photo">›</button>
+    </div>}
+  </div>;
+}
+
 export default function SellRent({ onBack, initialCategory = "All" }) {
   const [listings, setListings] = useState(hasSupabaseConfig ? [] : samples);
   const [verifiedProviderIds, setVerifiedProviderIds] = useState([]);
@@ -214,7 +237,7 @@ export default function SellRent({ onBack, initialCategory = "All" }) {
       <div className="sr-section-title"><div><small>MARKETPLACE</small><h2>{showMine ? "My listings" : "Latest listings"}</h2></div><div className="sr-toolbar-actions"><button className={showMine ? "sr-tool-active" : "sr-tool"} onClick={() => { if (!session) { setShowAuth(true); return; } setShowMine(v => !v); }}>{showMine ? "All listings" : "My listings"}</button><button className="sr-tool" onClick={() => { setCategory("All"); setMode("All"); setRegionFilter("All"); setQuery(""); setShowMine(false); setSortOrder("newest"); }}>Clear filters</button></div></div>
       <div className="sr-filter-bar"><label>Transaction<select value={mode} onChange={e=>setMode(e.target.value)} aria-label="Filter by transaction"><option>All</option><option>Sale</option><option>Rent</option><option>Lease</option><option>Rent &amp; Lease</option></select></label><label>Region<select value={regionFilter} onChange={e=>setRegionFilter(e.target.value)}><option>All</option>{availableRegions.map(r=><option key={r}>{r}</option>)}</select></label><label>Sort by<select value={sortOrder} onChange={e=>setSortOrder(e.target.value)}><option value="newest">Newest</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label><span className="sr-result-count">{filtered.length} result(s)</span></div>
       {notice && <div className="sr-notice" role="status">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
-      {filtered.length ? <div className="sr-grid">{filtered.map(item=><article className="sr-card" key={item.id}><div className={"sr-photo " + (item.category==="Vehicles"?"car":item.category==="Heavy machinery"?"machine":item.category==="Business"?"shop":"home") + (item.imageUrl?" has-photo":" no-photo")} style={item.imageUrl?{backgroundImage:`linear-gradient(180deg,rgba(5,22,35,.05),rgba(5,22,35,.35)),url("${item.imageUrl}")`,backgroundSize:"cover",backgroundPosition:"center"}:{}}><span>{item.category}</span><b>{item.offer_type}</b>{!item.imageUrl && <span className="sr-photo-empty">Seller photo not uploaded</span>}</div><div className="sr-card-body"><div className="sr-card-actions"><div className="sr-location">⌖ {[item.city, item.region].filter(Boolean).join(", ")}</div><button className={savedIds.includes(item.id) ? "sr-save saved" : "sr-save"} onClick={() => toggleSaved(item.id)} aria-label={savedIds.includes(item.id) ? "Remove saved listing" : "Save listing"}>{savedIds.includes(item.id) ? "♥ Saved" : "♡ Save"}</button></div><h3>{item.title}</h3><p>{item.description}</p><div className="sr-price"><strong>ETB {money(item.price_etb)}</strong>{item.price_period && item.price_period!=="one-time" && <span> / {item.price_period}</span>}</div>{item.status==="pending" && <div className="sr-pending">Awaiting admin approval</div>}<div className="sr-card-actions"><button className="sr-tool" onClick={()=>setSelectedListing(item)}>View details</button><button className="sr-inquire" onClick={()=>askAbout(item)}>Contact / inquire ↗</button></div></div></article>)}</div> : <div className="sr-empty"><h3>No matching listings yet</h3><p>Try another category or search term, or post the first listing.</p><button onClick={()=>setShowForm(true)}>Post a listing</button></div>}
+      {filtered.length ? <div className="sr-grid">{filtered.map(item=><article className="sr-card" key={item.id}><ListingPhoto item={item} /><div className="sr-card-body"><div className="sr-card-actions"><div className="sr-location">⌖ {[item.city, item.region].filter(Boolean).join(", ")}</div><button className={savedIds.includes(item.id) ? "sr-save saved" : "sr-save"} onClick={() => toggleSaved(item.id)} aria-label={savedIds.includes(item.id) ? "Remove saved listing" : "Save listing"}>{savedIds.includes(item.id) ? "♥ Saved" : "♡ Save"}</button></div><h3>{item.title}</h3><p>{item.description}</p><div className="sr-price"><strong>ETB {money(item.price_etb)}</strong>{item.price_period && item.price_period!=="one-time" && <span> / {item.price_period}</span>}</div>{item.status==="pending" && <div className="sr-pending">Awaiting admin approval</div>}<div className="sr-card-actions"><button className="sr-tool" onClick={()=>setSelectedListing(item)}>View details</button><button className="sr-inquire" onClick={()=>askAbout(item)}>Contact / inquire ↗</button></div></div></article>)}</div> : <div className="sr-empty"><h3>No matching listings yet</h3><p>Try another category or search term, or post the first listing.</p><button onClick={()=>setShowForm(true)}>Post a listing</button></div>}
     </section>
     <section className="sr-trust"><div><b>Saved listings</b><p>{savedIds.length} item(s) saved on this device for quick reference.</p></div><div><b>Local discovery</b><p>Search by city and category throughout Ethiopia.</p></div><div><b>Clear inquiries</b><p>Contact the advertiser before making a decision.</p></div><div><b>Safer marketplace</b><p>Verify ownership, documents and terms before making payments.</p></div></section>
     <footer className="sr-footer"><b>MEA BOKO SELL & RENT</b><span>Super App mini app · Ethiopia</span></footer>
