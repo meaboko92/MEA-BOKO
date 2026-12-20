@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import CentralAIChat from "./CentralAIChat.jsx";
 
 const services = [
   { icon: "🌍", name: "Global Trade", detail: "Importer, exporter and broker discovery", group: "Trade", href: "#modules", state: "Directory" },
@@ -54,6 +55,7 @@ export default function SuperCentralDashboard({ onBack }) {
         <div className="central-command-copy"><p className="central-eyebrow">CENTRAL INTELLIGENCE LAYER</p><h2>One central brain. Specialist departments.</h2><p>This dashboard is the platform's navigation and coordination hub. AI execution, live integrations and permissions are shown only when actually connected.</p></div>
         <span className="central-command-tag">COMMAND HUB</span>
       </section>
+      <CentralAIChat />
       <section className="central-stats" aria-label="Platform overview">
         <div><strong>12</strong><span>Service areas shown</span></div><div><strong>1</strong><span>Central platform</span></div><div><strong>∞</strong><span>Room to expand</span></div><div><strong>ET</strong><span>Ethiopia first</span></div>
       </section>
