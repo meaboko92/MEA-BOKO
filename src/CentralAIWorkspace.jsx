@@ -189,7 +189,15 @@ export default function CentralAIWorkspace() {
         }
       }
 
-      // Preserve the existing Supabase AI route as a fallback and for image/Coffee requests.
+      // Keep ordinary Super App text on the Central Workers AI gateway.
+      // Do not silently fall back to the OpenAI-backed Supabase function when the gateway fails,
+      // because that provider may have exhausted credits. Image analysis and Coffee requests
+      // continue using their existing Supabase route and separate data boundaries.
+      if (!data && department === "general" && !visibleUserMessage.imageUrl && gatewayIssue) {
+        const reason = typeof gatewayIssue?.message === "string" ? gatewayIssue.message : "Gateway request failed.";
+        throw new Error(`MEA BOKO Central AI Gateway unavailable: ${reason} Please try again shortly.`);
+      }
+
       if (!data) {
         const { data: fallbackData, error } = await supabase.functions.invoke("mea-boko-super-ai", {
           body: { messages: requestMessages, language },
