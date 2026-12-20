@@ -89,17 +89,18 @@ export default function MarketplaceHub({ onBack }) {
     event.preventDefault();
     const message = aiInput.trim();
     if (!message || aiBusy) return;
-    const { data: sessionData } = await supabase.auth.getSession();
-    const accessToken = sessionData.session?.access_token;
-    if (!accessToken) {
-      setNotice("Sign in to your MEA BOKO account before using Marketplace AI.");
-      setShowLogin(true);
-      return;
-    }
-    setAiInput("");
-    setAiMessages(items => [...items, { role: "user", content: message }]);
     setAiBusy(true);
     try {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      const accessToken = sessionData.session?.access_token;
+      if (!accessToken) {
+        setNotice("Sign in to your MEA BOKO account before using Marketplace AI.");
+        setShowLogin(true);
+        return;
+      }
+      setAiInput("");
+      setAiMessages(items => [...items, { role: "user", content: message }]);
       const response = await fetch("https://mea-boko-marketplace-ai-proxy.meabokocom.workers.dev/v1/dispatch", {
         method: "POST",
         headers: { "content-type": "application/json", authorization: "Bearer " + accessToken },
@@ -110,7 +111,8 @@ export default function MarketplaceHub({ onBack }) {
       const reply = result.reply || result.output || result.message || result.response || "The AI service returned no readable reply.";
       setAiMessages(items => [...items, { role: "assistant", content: String(reply) }]);
     } catch (error) {
-      setAiMessages(items => [...items, { role: "assistant", content: "Marketplace AI is not available right now: " + error.message }]);
+      const detail = error instanceof Error ? error.message : "Please try again.";
+      setAiMessages(items => [...items, { role: "assistant", content: "Marketplace AI is not available right now: " + detail }]);
     } finally {
       setAiBusy(false);
     }
