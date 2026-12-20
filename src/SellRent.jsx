@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { hasSupabaseConfig, supabase } from "./lib/supabase";
 import "./sell-rent.css";
 import EquipmentShowcase from "./EquipmentShowcase.jsx";
@@ -62,6 +62,7 @@ export default function SellRent({ onBack, initialCategory = "All" }) {
   const [authPassword, setAuthPassword] = useState("");
   const [form, setForm] = useState(emptyForm);
   const [photos, setPhotos] = useState([]);
+  const pendingPhotoUploads = useRef(new Map());
   const [photoError, setPhotoError] = useState("");
   const photoPreviews = useMemo(() => photos.map(file => ({ file, url: URL.createObjectURL(file) })), [photos]);
   useEffect(() => () => photoPreviews.forEach(photo => URL.revokeObjectURL(photo.url)), [photoPreviews]);
@@ -174,11 +175,25 @@ export default function SellRent({ onBack, initialCategory = "All" }) {
 
   async function uploadListingPhotos(listingId) {
     const uploaded = [];
+    const uploadedFiles = [];
     const failedFiles = [];
     const errors = [];
+    const pendingUploads = pendingPhotoUploads.current;
 
     for (let i = 0; i < photos.length; i++) {
       const file = photos[i];
+      const existingPath = pendingUploads.get(file);
+      if (existingPath) {
+        uploaded.push({
+          listing_id: listingId,
+          seller_id: session.user.id,
+          storage_path: existingPath,
+          sort_order: Date.now() + i
+        });
+        uploadedFiles.push(file);
+        continue;
+      }
+
       const safeName = file.name.toLowerCase().replace(/[^a-z0-9.-]/g, "-") || "listing-photo";
       const path = session.user.id + "/" + listingId + "/" + Date.now() + "-" + i + "-" + safeName;
 
@@ -199,12 +214,14 @@ export default function SellRent({ onBack, initialCategory = "All" }) {
           continue;
         }
 
+        pendingUploads.set(file, data.path);
         uploaded.push({
           listing_id: listingId,
           seller_id: session.user.id,
           storage_path: data.path,
           sort_order: Date.now() + i
         });
+        uploadedFiles.push(file);
       } catch (uploadError) {
         failedFiles.push(file);
         errors.push(file.name + ": " + (uploadError?.message || "Unexpected upload error."));
@@ -220,6 +237,7 @@ export default function SellRent({ onBack, initialCategory = "All" }) {
             message: "Photo files uploaded, but gallery records were not saved: " + error.message
           };
         }
+        uploadedFiles.forEach(file => pendingUploads.delete(file));
       } catch (metadataError) {
         return {
           failedFiles: photos,
