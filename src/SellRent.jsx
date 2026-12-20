@@ -90,14 +90,21 @@ export default function SellRent({ onBack, initialCategory = "All" }) {
   const providerPendingCount = myProviderListings.filter(item => item.status === "pending").length;
 
   const availableRegions = useMemo(() => [...new Set(listings.map(item => item.region).filter(Boolean))].sort(), [listings]);
+  const categoryCounts = useMemo(() => categories.reduce((counts, name) => {
+    counts[name] = name === "All" ? listings.length : listings.filter(item => item.category === name).length;
+    return counts;
+  }, {}), [listings]);
   const filtered = useMemo(() => {
-    const result = listings.filter(item =>
-      (category === "All" || item.category === category) &&
+    const terms = query.trim().toLocaleLowerCase().split(/\\s+/).filter(Boolean);
+    const result = listings.filter(item => {
+      const searchableText = [item.title, item.category, item.city, item.region, item.description, item.provider_name, item.brand_model, item.part_number].filter(Boolean).join(" ").toLocaleLowerCase();
+      const matchesSearch = terms.every(term => searchableText.includes(term));
+      return (category === "All" || item.category === category) &&
       (mode === "All" || item.offer_type === mode || (mode === "Rent & Lease" && ["Rent", "Lease"].includes(item.offer_type))) &&
       (regionFilter === "All" || item.region === regionFilter) &&
       (!showMine || item.seller_id === session?.user?.id || String(item.id).startsWith("local-")) &&
-      (item.title + " " + item.city + " " + (item.region || "") + " " + item.description).toLowerCase().includes(query.trim().toLowerCase())
-    );
+      matchesSearch;
+    });
     return result.sort((a, b) => sortOrder === "price-low" ? Number(a.price_etb) - Number(b.price_etb) : sortOrder === "price-high" ? Number(b.price_etb) - Number(a.price_etb) : new Date(b.created_at || 0) - new Date(a.created_at || 0));
   }, [listings, category, mode, regionFilter, showMine, session?.user?.id, query, sortOrder]);
 
@@ -232,7 +239,7 @@ export default function SellRent({ onBack, initialCategory = "All" }) {
     {initialCategory === "Heavy machinery" && <ProviderDirectory listings={listings} verifiedProviderIds={verifiedProviderIds} onContact={askAbout} onBrowse={() => { setCategory("Services"); setMode("All"); document.getElementById("sr-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} onRegister={() => { setForm({ ...emptyForm, category: "Services", offer_type: "Sale", service_type: "Workshop / maintenance" }); setShowForm(true); }} />}
     <ProviderVerificationPanel session={session} />
     {showProviderDashboard && <section className="sr-cats" aria-label="My provider dashboard"><div className="sr-section-title"><div><small>MY BUSINESS</small><h2>Provider dashboard</h2></div><button className="sr-post" onClick={() => { setForm({ ...emptyForm, category: "Services", offer_type: "Sale", service_type: "Workshop / maintenance" }); setShowForm(true); }}>＋ Add provider listing</button></div><div className="sr-trust"><div><b>{myProviderListings.length}</b><p>Total provider listings</p></div><div><b>{providerPublishedCount}</b><p>Published</p></div><div><b>{providerPendingCount}</b><p>Awaiting review</p></div></div>{myProviderListings.length ? <div className="sr-grid">{myProviderListings.map(item => <article className="sr-card" key={item.id}><div className="sr-photo machine" style={item.imageUrl ? {backgroundImage:`url("${item.imageUrl}")`,backgroundSize:"cover",backgroundPosition:"center"} : {}}><span>{item.category}</span><b>{item.status || "Status unavailable"}</b></div><div className="sr-card-body"><h3>{item.title}</h3><p>{[item.city,item.region].filter(Boolean).join(", ")}</p><div className="sr-price"><strong>ETB {money(item.price_etb)}</strong></div><div className="sr-pending">{item.status === "published" ? "Visible in the marketplace" : item.status === "pending" ? "Waiting for administrator approval" : item.status === "rejected" ? "Administrator review: changes requested" : "Check listing status"}</div>{item.review_note && <div className="sr-pending"><b>Administrator feedback:</b> {item.review_note}</div>}{item.reviewed_at && <div className="sr-pending">Reviewed: {new Date(item.reviewed_at).toLocaleString()}</div>}<button className="sr-tool" onClick={() => editProviderListing(item)}>Edit listing</button></div></article>)}</div> : <div className="sr-empty"><h3>No provider listings yet</h3><p>Register your workshop, maintenance service or spare-parts business to get started.</p><button onClick={() => { setForm({ ...emptyForm, category: "Services", offer_type: "Sale", service_type: "Workshop / maintenance" }); setShowForm(true); }}>Register your business</button></div>}</section>}
-    <section className="sr-cats"><div className="sr-section-title"><div><small>EXPLORE</small><h2>Browse categories</h2></div><span>{listings.length} listings</span></div><div className="sr-cat-row">{categories.map(c => <button key={c} className={category===c?"active":""} onClick={()=>setCategory(c)}>{c}</button>)}</div></section>
+    <section className="sr-cats"><div className="sr-section-title"><div><small>EXPLORE</small><h2>Browse categories</h2></div><span>{listings.length} listings</span></div><div className="sr-cat-row" aria-label="Filter by category">{categories.map(c => <button key={c} type="button" className={category===c?"active":""} aria-pressed={category===c} onClick={()=>setCategory(c)}>{c}<span className="sr-cat-count">{categoryCounts[c] || 0}</span></button>)}</div></section>
     <section id="sr-listings" className="sr-listings">
       <div className="sr-section-title"><div><small>MARKETPLACE</small><h2>{showMine ? "My listings" : "Latest listings"}</h2></div><div className="sr-toolbar-actions"><button className={showMine ? "sr-tool-active" : "sr-tool"} onClick={() => { if (!session) { setShowAuth(true); return; } setShowMine(v => !v); }}>{showMine ? "All listings" : "My listings"}</button><button className="sr-tool" onClick={() => { setCategory("All"); setMode("All"); setRegionFilter("All"); setQuery(""); setShowMine(false); setSortOrder("newest"); }}>Clear filters</button></div></div>
       <div className="sr-filter-bar"><label>Transaction<select value={mode} onChange={e=>setMode(e.target.value)} aria-label="Filter by transaction"><option>All</option><option>Sale</option><option>Rent</option><option>Lease</option><option>Rent &amp; Lease</option></select></label><label>Region<select value={regionFilter} onChange={e=>setRegionFilter(e.target.value)}><option>All</option>{availableRegions.map(r=><option key={r}>{r}</option>)}</select></label><label>Sort by<select value={sortOrder} onChange={e=>setSortOrder(e.target.value)}><option value="newest">Newest</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label><span className="sr-result-count">{filtered.length} result(s)</span></div>
