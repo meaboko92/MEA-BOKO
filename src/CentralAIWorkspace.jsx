@@ -155,38 +155,23 @@ export default function CentralAIWorkspace() {
       let data = null;
       let gatewayIssue = null;
 
-      // Route ordinary Super App text requests through the deployed Central AI gateway.
-      // Keep image analysis and the separate Coffee specialist on the existing Supabase function.
+      // Route ordinary Super App text through the authenticated Supabase bridge.
+      // The bridge validates the signed-in user and keeps the Cloudflare gateway token server-side.
       if (department === "general" && !visibleUserMessage.imageUrl) {
-        try {
-          const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-          if (sessionError) throw sessionError;
-          const accessToken = sessionData?.session?.access_token;
-          if (!accessToken) throw new Error("Your secure session expired. Please sign in again.");
-
-          const response = await fetch("https://mea-boko-marketplace-ai-proxy.meabokocom.workers.dev", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Authorization": `Bearer ${accessToken}`,
-            },
-            body: JSON.stringify({ agent: "general", message: question }),
-          });
-          const gatewayData = await response.json().catch(() => ({}));
-          if (!response.ok) {
-            throw new Error(gatewayData?.error || `Central AI gateway request failed (${response.status}).`);
-          }
-          const gatewayReply = gatewayData?.reply || gatewayData?.response || gatewayData?.result?.response;
-          if (typeof gatewayReply !== "string" || !gatewayReply.trim()) {
-            throw new Error("The Central AI gateway returned no readable reply.");
-          }
-          data = {
-            reply: gatewayReply,
-            department: gatewayData?.department || "MEA BOKO CENTRAL AI GATEWAY",
-          };
-        } catch (error) {
-          gatewayIssue = error;
+        const { data: gatewayData, error: gatewayError } = await supabase.functions.invoke("central-ai-gateway-bridge", {
+          body: { agent: "general", message: question },
+        });
+        if (gatewayError) {
+          const message = typeof gatewayError?.message === "string" ? gatewayError.message : "Central AI gateway request failed.";
+          throw new Error(message);
         }
+        if (typeof gatewayData?.reply !== "string" || !gatewayData.reply.trim()) {
+          throw new Error(gatewayData?.error || "The Central AI gateway returned no readable reply.");
+        }
+        data = {
+          reply: gatewayData.reply,
+          department: gatewayData.department || "MEA BOKO CENTRAL AI GATEWAY",
+        };
       }
 
       // Keep ordinary Super App text on the Central Workers AI gateway.
