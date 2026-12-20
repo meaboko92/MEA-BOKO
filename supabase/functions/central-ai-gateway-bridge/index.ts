@@ -33,7 +33,7 @@ Deno.serve(async (req: Request) => {
   }
 
   // Validate the caller's access token against Supabase Auth before using the private gateway token.
-  const userResponse = await fetch(`${supabaseUrl.replace(/\\/$/, "")}/auth/v1/user`, {
+  const authBase = supabaseUrl.endsWith("/") ? supabaseUrl.slice(0, -1) : supabaseUrl;
     method: "GET",
     headers: {
       "apikey": publicKey,
@@ -59,7 +59,7 @@ Deno.serve(async (req: Request) => {
 
   let upstream: Response;
   try {
-    upstream = await fetch(`${gatewayUrl.replace(/\\/$/, "")}/v1/dispatch`, {
+    const gatewayBase = gatewayUrl.endsWith("/") ? gatewayUrl.slice(0, -1) : gatewayUrl;
       method: "POST",
       headers: {
         "Content-Type": "application/json",
