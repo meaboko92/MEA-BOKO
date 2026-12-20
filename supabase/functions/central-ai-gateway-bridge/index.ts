@@ -34,12 +34,18 @@ Deno.serve(async (req: Request) => {
 
   // Validate the caller's access token against Supabase Auth before using the private gateway token.
   const authBase = supabaseUrl.endsWith("/") ? supabaseUrl.slice(0, -1) : supabaseUrl;
-    method: "GET",
-    headers: {
-      "apikey": publicKey,
-      "Authorization": authorization,
-    },
-  });
+  let userResponse: Response;
+  try {
+    userResponse = await fetch(`${authBase}/auth/v1/user`, {
+      method: "GET",
+      headers: {
+        "apikey": publicKey,
+        "Authorization": authorization,
+      },
+    });
+  } catch {
+    return json({ error: "Supabase authentication could not be reached. Please try again shortly." }, 502);
+  }
   if (!userResponse.ok) {
     return json({ error: "Your MEA BOKO session is invalid or expired. Please sign in again." }, 401);
   }
@@ -57,9 +63,10 @@ Deno.serve(async (req: Request) => {
   if (!allowedAgents.has(agent)) return json({ error: "Unsupported Central AI department." }, 400);
   if (!message || message.length > 1200) return json({ error: "Message must contain 1–1200 characters." }, 400);
 
+  const gatewayBase = gatewayUrl.endsWith("/") ? gatewayUrl.slice(0, -1) : gatewayUrl;
   let upstream: Response;
   try {
-    const gatewayBase = gatewayUrl.endsWith("/") ? gatewayUrl.slice(0, -1) : gatewayUrl;
+    upstream = await fetch(`${gatewayBase}/v1/dispatch`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
