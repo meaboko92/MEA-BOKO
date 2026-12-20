@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { hasSupabaseConfig, supabase } from "./lib/supabase";
 import "./sell-rent.css";
 import EquipmentShowcase from "./EquipmentShowcase.jsx";
@@ -62,6 +62,7 @@ export default function SellRent({ onBack, initialCategory = "All" }) {
   const [authPassword, setAuthPassword] = useState("");
   const [form, setForm] = useState(emptyForm);
   const [photos, setPhotos] = useState([]);
+  const pendingPhotoUploads = useRef(new Map());
   const [photoError, setPhotoError] = useState("");
   const photoPreviews = useMemo(() => photos.map(file => ({ file, url: URL.createObjectURL(file) })), [photos]);
   useEffect(() => () => photoPreviews.forEach(photo => URL.revokeObjectURL(photo.url)), [photoPreviews]);
@@ -172,6 +173,82 @@ export default function SellRent({ onBack, initialCategory = "All" }) {
     setShowForm(true);
   }
 
+  async function uploadListingPhotos(listingId) {
+    const uploaded = [];
+    const uploadedFiles = [];
+    const failedFiles = [];
+    const errors = [];
+    const pendingUploads = pendingPhotoUploads.current;
+
+    for (let i = 0; i < photos.length; i++) {
+      const file = photos[i];
+      const existingPath = pendingUploads.get(file);
+      if (existingPath) {
+        uploaded.push({
+          listing_id: listingId,
+          seller_id: session.user.id,
+          storage_path: existingPath,
+          sort_order: Date.now() + i
+        });
+        uploadedFiles.push(file);
+        continue;
+      }
+
+      const safeName = file.name.toLowerCase().replace(/[^a-z0-9.-]/g, "-") || "listing-photo";
+      const path = session.user.id + "/" + listingId + "/" + Date.now() + "-" + i + "-" + safeName;
+
+      try {
+        const { data, error } = await supabase.storage
+          .from("sell-rent-images")
+          .upload(path, file, { contentType: file.type, upsert: false });
+
+        if (error) {
+          failedFiles.push(file);
+          errors.push(file.name + ": " + error.message);
+          continue;
+        }
+
+        if (!data?.path) {
+          failedFiles.push(file);
+          errors.push(file.name + ": Supabase did not return an uploaded object path.");
+          continue;
+        }
+
+        pendingUploads.set(file, data.path);
+        uploaded.push({
+          listing_id: listingId,
+          seller_id: session.user.id,
+          storage_path: data.path,
+          sort_order: Date.now() + i
+        });
+        uploadedFiles.push(file);
+      } catch (uploadError) {
+        failedFiles.push(file);
+        errors.push(file.name + ": " + (uploadError?.message || "Unexpected upload error."));
+      }
+    }
+
+    if (uploaded.length) {
+      try {
+        const { error } = await supabase.from("sell_rent_listing_images").insert(uploaded);
+        if (error) {
+          return {
+            failedFiles: photos,
+            message: "Photo files uploaded, but gallery records were not saved: " + error.message
+          };
+        }
+        uploadedFiles.forEach(file => pendingUploads.delete(file));
+      } catch (metadataError) {
+        return {
+          failedFiles: photos,
+          message: "Photo files uploaded, but gallery records could not be saved: " + (metadataError?.message || "Unexpected database error.")
+        };
+      }
+    }
+
+    return { failedFiles, message: errors.join(" ") };
+  }
+
   async function saveListing(e) {
     e.preventDefault();
     const specialistDetails = [
@@ -184,6 +261,7 @@ export default function SellRent({ onBack, initialCategory = "All" }) {
       form.service_area.trim() && "Service area: " + form.service_area.trim(),
     ].filter(Boolean).join("\n");
     const listingDescription = [specialistDetails, form.description.trim()].filter(Boolean).join("\n\n");
+
     if (!supabase) {
       const next = [{ ...form, description: listingDescription, id: "local-" + Date.now(), price_etb: Number(form.price_etb), status: "preview" }, ...listings];
       setListings(next);
@@ -194,31 +272,51 @@ export default function SellRent({ onBack, initialCategory = "All" }) {
       setPhotos([]);
       return;
     }
-    if (!session) { setNotice("Sign in to post a listing. Your listing details are kept in this form."); setShowAuth(true); return; }
-    setBusy(true);
-    if (editingListingId) {
-      const { error } = await supabase.from("sell_rent_listings").update({
-        title:form.title.trim(), category:form.category, offer_type:form.offer_type,
-        price_etb:Number(form.price_etb), price_period:form.price_period,
-        city:form.city.trim(), region:form.region.trim() || null,
-        description:listingDescription, contact_phone:form.contact_phone.trim() || null,
-        status:"pending", reviewed_at:null, review_note:null
-      }).eq("id",editingListingId).eq("seller_id",session.user.id);
-      if (!error && photos.length) {
-        const uploaded=[];
-        for(let i=0;i<photos.length;i++){
-          const file=photos[i], safeName=file.name.toLowerCase().replace(/[^a-z0-9.-]/g,"-");
-          const path=`${session.user.id}/${editingListingId}/${Date.now()}-${i}-${safeName}`;
-          const result=await supabase.storage.from("sell-rent-images").upload(path,file,{contentType:file.type,upsert:false});
-          if(!result.error) uploaded.push({listing_id:editingListingId,seller_id:session.user.id,storage_path:path,sort_order:Date.now()+i});
-        }
-        if(uploaded.length){const imageResult=await supabase.from("sell_rent_listing_images").insert(uploaded);if(imageResult.error)setNotice("Details updated, but new photo records could not be saved: "+imageResult.error.message);}
-      }
-      setBusy(false);
-      if(error) setNotice("Could not update listing: "+error.message);
-      else {setShowForm(false);setEditingListingId(null);setForm(emptyForm);setPhotos([]);setNotice("Listing updated and submitted for admin review.");await loadListings();}
+
+    if (!session) {
+      setNotice("Sign in to post a listing. Your listing details and selected photos are kept in this form.");
+      setShowAuth(true);
       return;
     }
+
+    setBusy(true);
+
+    if (editingListingId) {
+      const { error } = await supabase.from("sell_rent_listings").update({
+        title: form.title.trim(), category: form.category, offer_type: form.offer_type,
+        price_etb: Number(form.price_etb), price_period: form.price_period,
+        city: form.city.trim(), region: form.region.trim() || null,
+        description: listingDescription, contact_phone: form.contact_phone.trim() || null,
+        status: "pending", reviewed_at: null, review_note: null
+      }).eq("id", editingListingId).eq("seller_id", session.user.id);
+
+      if (error) {
+        setBusy(false);
+        setNotice("Could not update listing: " + error.message);
+        return;
+      }
+
+      if (photos.length) {
+        const photoResult = await uploadListingPhotos(editingListingId);
+        if (photoResult.failedFiles.length) {
+          setPhotos(photoResult.failedFiles);
+          setBusy(false);
+          setNotice("Listing details were saved, but some photos still need attention. Your unsuccessful photo selections remain in the form. " + photoResult.message);
+          return;
+        }
+      }
+
+      setBusy(false);
+      setShowForm(false);
+      setEditingListingId(null);
+      setForm(emptyForm);
+      setPhotos([]);
+      setPhotoError("");
+      setNotice("Listing updated and submitted for admin review. " + (photos.length ? "Listing photos were saved to the gallery." : ""));
+      await loadListings();
+      return;
+    }
+
     const { data: listing, error } = await supabase.from("sell_rent_listings").insert({
       seller_id: session.user.id, title: form.title.trim(), category: form.category,
       offer_type: form.offer_type, price_etb: Number(form.price_etb),
@@ -226,23 +324,32 @@ export default function SellRent({ onBack, initialCategory = "All" }) {
       description: listingDescription, contact_phone: form.contact_phone.trim() || null,
       status: "pending"
     }).select("id").single();
-    if (!error && photos.length && listing?.id) {
-      const uploaded = [];
-      for (let i = 0; i < photos.length; i++) {
-        const file = photos[i];
-        const safeName = file.name.toLowerCase().replace(/[^a-z0-9.-]/g, "-");
-        const path = `${session.user.id}/${listing.id}/${Date.now()}-${i}-${safeName}`;
-        const result = await supabase.storage.from("sell-rent-images").upload(path, file, { contentType: file.type, upsert: false });
-        if (!result.error) uploaded.push({ listing_id: listing.id, seller_id: session.user.id, storage_path: path, sort_order: i });
-      }
-      if (uploaded.length) {
-        const imageResult = await supabase.from("sell_rent_listing_images").insert(uploaded);
-        if (imageResult.error) setNotice("Listing saved, but image records could not be saved: " + imageResult.error.message);
+
+    if (error || !listing?.id) {
+      setBusy(false);
+      setNotice("Could not submit listing: " + (error?.message || "The database did not return a listing ID."));
+      return;
+    }
+
+    if (photos.length) {
+      const photoResult = await uploadListingPhotos(listing.id);
+      if (photoResult.failedFiles.length) {
+        setEditingListingId(listing.id);
+        setPhotos(photoResult.failedFiles);
+        setBusy(false);
+        setNotice("Your listing was saved as pending, but photo upload is incomplete. Keep this form open and retry the remaining photos. " + photoResult.message);
+        return;
       }
     }
+
     setBusy(false);
-    if (error) setNotice("Could not submit listing: " + error.message);
-    else { setShowForm(false); setEditingListingId(null); setForm(emptyForm); setPhotos([]); setNotice("Listing submitted for admin review. It will appear publicly after approval."); loadListings(); }
+    setShowForm(false);
+    setEditingListingId(null);
+    setForm(emptyForm);
+    setPhotos([]);
+    setPhotoError("");
+    setNotice("Listing submitted for admin review. It will appear publicly after approval." + (photos.length ? " Listing photos were saved to the gallery." : ""));
+    await loadListings();
   }
 
   async function signIn(e) {
