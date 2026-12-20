@@ -37,3 +37,14 @@
 .sr-cat-row button{display:inline-flex;align-items:center;gap:7px}
 .sr-cat-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:12px;background:#edf2f3;color:#607783;font-size:9px;font-weight:800}
 .sr-cat-row button.active .sr-cat-count{background:#ffffff26;color:#fff}
+
+
+/* Accessible photo upload workspace */
+.sr-upload-zone{display:grid;gap:8px;margin-top:7px;padding:14px;border:1.5px dashed #b8c9d0;border-radius:10px;background:#f7fafb;color:#58717d}
+.sr-upload-zone input{margin:0!important;padding:8px!important;border:0!important;background:transparent!important}
+.sr-upload-zone small{font-size:11px;line-height:1.5;color:#6b818b}
+.sr-photo-error{display:block;margin-top:8px;color:#a33e37;font-size:11px;line-height:1.5}
+.sr-photo-preview figure{position:relative}
+.sr-photo-preview figcaption{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.sr-photo-preview figcaption button{border:0;background:#f4e9e7;color:#9b4038;border-radius:5px;padding:4px 7px;font-size:10px;font-weight:700;cursor:pointer}
+.sr-upload-zone:focus-within{outline:2px solid #c49a42;outline-offset:2px}
