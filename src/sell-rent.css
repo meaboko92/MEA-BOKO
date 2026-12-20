@@ -11,3 +11,16 @@
 
 /* Multi-photo listing gallery and upload previews */
 .sr-photo-preview,.sr-detail-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:12px 0}.sr-photo-preview figure{margin:0;min-width:0}.sr-photo-preview img,.sr-detail-gallery img{display:block;width:100%;height:116px;object-fit:cover;border-radius:10px;background:#e8edf1}.sr-photo-preview figcaption{font-size:12px;color:#667085;margin-top:4px}.sr-detail-gallery img{height:190px}.sr-detail-gallery{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}@media(max-width:520px){.sr-detail-gallery img{height:140px}}
+
+
+/* MEA BOKO visual-search phase 1: animate real seller photos without fabricating product imagery. */
+.sr-card{transition:transform .22s ease,box-shadow .22s ease}
+.sr-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(9,45,70,.12)}
+.sr-photo{position:relative;isolation:isolate;overflow:hidden}
+.sr-photo.has-photo{background-size:cover;background-position:center;animation:sr-photo-reveal .55s ease both}
+.sr-photo.has-photo::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.16) 50%,transparent 65%);transform:translateX(-120%);animation:sr-photo-sheen 5.5s ease-in-out infinite}
+.sr-photo-empty{position:absolute!important;left:50%;top:58%;transform:translate(-50%,-50%);background:rgba(9,45,70,.78)!important;color:#fff!important;padding:8px 11px!important;border-radius:6px!important;font-size:10px!important;white-space:nowrap}
+@keyframes sr-photo-reveal{from{opacity:.65;filter:saturate(.75)}to{opacity:1;filter:saturate(1)}}
+@keyframes sr-photo-sheen{0%,65%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+@media(hover:hover){.sr-photo.has-photo{transition:background-position .5s ease,filter .3s ease}.sr-card:hover .sr-photo.has-photo{background-position:52% 48%!important;filter:saturate(1.08)}}
+@media(prefers-reduced-motion:reduce){.sr-card,.sr-photo,.sr-photo.has-photo,.sr-photo.has-photo::after{animation:none!important;transition:none!important}.sr-card:hover{transform:none}}
