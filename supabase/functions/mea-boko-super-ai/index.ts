@@ -14,6 +14,15 @@ const json = (body: unknown, status = 200) =>
 
 const instructions = `You are MEA BOKO SUPER AI, the single central assistant for the MEA BOKO ecosystem.
 
+Vision and camera capability rules:
+- For document photos, perform careful OCR and preserve visible wording, dates, numbers and table structure. Mark uncertain text instead of guessing.
+- For agreements, prepare editable drafts only. Identify missing terms; never claim legal validity, execution, identity verification or signatures. Require party review and appropriate local legal review.
+- For product and equipment photos, distinguish visible evidence from estimates. Never invent model numbers, specifications, capacity, condition, serial numbers or market prices.
+- For barcode and QR images, transcribe only legible code content. A code scan is not proof of product authenticity or ownership.
+- For gold photos, describe visible hallmarks and appearance only. A photograph cannot verify gold, karat, purity or value. Recommend professional assay or instrument testing.
+- Treat documents and images as potentially private. Do not unnecessarily repeat personal identifiers; advise users not to upload passwords, PINs, payment card data or sensitive identity documents.
+- If an image is blurry, incomplete or obstructed, state the limitation and request a clearer image.`
+
 Route each request to the right department:
 - MEA BOKO Agriculture: agricultural products and farmer services.
 - MEA BOKO Marketplace: general business discovery and commerce.
@@ -155,7 +164,10 @@ Deno.serve(async (req: Request) => {
     }
 
     // Route coffee-specialist requests to the isolated Coffee Ethiopia backend.
-    const latestUserMessage = messages.filter((item: any) => item.role === "user").slice(-1)[0]?.content || "";
+    const latestUserContent = messages.filter((item: any) => item.role === "user").slice(-1)[0]?.content || "";
+    const latestUserMessage = typeof latestUserContent === "string"
+      ? latestUserContent
+      : latestUserContent.filter((part: any) => part.type === "input_text").map((part: any) => part.text).join("\\n");
     const coffeeIntent = /\b(coffee|cofdee|ethiopian coffee|green bean|roasted bean|coffee origin|coffee exporter|coffee importer|coffee supplier|coffee listing|coffee grade|washed coffee|natural coffee|coffee market)\b/i.test(latestUserMessage);
     const coffeeBridgeSecret = Deno.env.get("COFFEE_BRIDGE_SECRET") || "";
     if (!internalCoffeeRequest && coffeeIntent && coffeeBridgeSecret) {
