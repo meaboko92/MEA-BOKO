@@ -12,6 +12,7 @@ export default function CentralAIChat() {
   const [authReady, setAuthReady] = useState(false);
   const [messages, setMessages] = useState([welcome]);
   const [draft, setDraft] = useState("");
+  const [auth, setAuth] = useState({ email: "", password: "" });
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const endRef = useRef(null);
@@ -42,6 +43,20 @@ export default function CentralAIChat() {
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, busy]);
+
+  async function signIn(event) {
+    event.preventDefault();
+    setBusy(true);
+    setNotice("");
+    const { data, error } = await supabase.auth.signInWithPassword({ email: auth.email.trim(), password: auth.password });
+    setBusy(false);
+    if (error) {
+      setNotice("Sign-in failed: " + error.message);
+      return;
+    }
+    setSession(data.session || null);
+    setAuth({ email: "", password: "" });
+  }
 
   async function sendMessage(event) {
     event.preventDefault();
@@ -77,7 +92,7 @@ export default function CentralAIChat() {
       <div><p className="central-eyebrow">SECURE CENTRAL AI ACCESS</p><h2>Chat with MEA BOKO SUPER AI</h2><p>Uses the existing Supabase sign-in session and the deployed Central AI Edge Function.</p></div>
       <span className={session ? "central-ai-auth-ok" : "central-ai-auth-needed"}>{session ? "SIGNED IN" : "SIGN-IN REQUIRED"}</span>
     </div>
-    {!authReady ? <p className="central-ai-chat-state">Checking your MEA BOKO sign-in session…</p> : !session ? <div className="central-ai-chat-gate"><p>Sign in with your existing MEA BOKO account to use Central AI. No password is requested or stored in this chat panel.</p><a href="#admin">Open secure sign-in ↗</a></div> : <>
+    {!authReady ? <p className="central-ai-chat-state">Checking your MEA BOKO sign-in session…</p> : !session ? <form className="central-ai-chat-gate" onSubmit={signIn}><p>Sign in with your existing MEA BOKO account. Your password is sent directly to Supabase Auth and is not saved by this chat panel.</p><label>Email<input type="email" autoComplete="username" required value={auth.email} onChange={event => setAuth(current => ({ ...current, email: event.target.value }))}/></label><label>Password<input type="password" autoComplete="current-password" required value={auth.password} onChange={event => setAuth(current => ({ ...current, password: event.target.value }))}/></label><button type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in securely"}</button></form> : <>
       <div className="central-ai-chat-messages" aria-live="polite">
         {messages.map((message, index) => <article className={"central-ai-message " + message.role} key={index}><span>{message.role === "user" ? "YOU" : "MEA BOKO AI"}</span><p>{message.content}</p></article>)}
         {busy && <article className="central-ai-message assistant"><span>MEA BOKO AI</span><p>Preparing a response…</p></article>}
