@@ -21,6 +21,7 @@ export default function CentralAIWorkspace() {
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState("");
   const [speakReplies, setSpeakReplies] = useState(false);
+  const [visionTask, setVisionTask] = useState("general");
   const fileRef = useRef(null);
   const recognitionRef = useRef(null);
   const listRef = useRef(null);
@@ -114,7 +115,17 @@ export default function CentralAIWorkspace() {
   }
 
   async function sendMessage(value = draft) {
-    const question = value.trim();
+    const taskPrompts = {
+      general: "",
+      document: "DOCUMENT SCAN / OCR: Transcribe all clearly visible text faithfully. Preserve headings, dates, names, amounts and table structure. Mark uncertain words as [unclear]. Then summarize the document and flag missing or inconsistent fields. Do not invent unreadable text.",
+      agreement: "AGREEMENT PREPARATION: Extract the visible deal facts into a structured draft for buyer, seller and MEA BOKO broker. Identify missing fields and ask for them. Produce a clearly labelled DRAFT only, with parties, item, quantity, amount/currency, dates, delivery, payment, condition, commission, responsibilities and dispute terms where visible. Never claim it is legally valid or signed; require all parties to review and qualified local legal review.",
+      product: "PRODUCT PHOTO TO LISTING: Identify only what is visibly supported. Draft a marketplace listing with product name, brand/model if legible, visible condition, category and likely specifications. Separate observed facts from estimates; label unknown specifications as unverified and ask for a label/model plate photo rather than inventing specs.",
+      barcode: "BARCODE / QR READING: Read the visible barcode digits or QR content if clearly legible. Do not invent missing digits. Explain that a decoded code is not proof of authenticity. If unreadable, request a sharper, straight-on close-up photo.",
+      equipment: "EQUIPMENT IDENTIFICATION: Inspect the machinery and any visible nameplate. Report likely type, visible brand/model/serial only when readable, and provide a checklist of specifications to verify (capacity, year, engine, hours, condition). Never guess exact technical ratings from appearance alone.",
+      gold: "GOLD VISUAL REVIEW: Describe visible markings, stamps, colour and condition, and explain possible interpretations. Do not certify gold, determine karat or purity, estimate value as verified, or claim authenticity from a photo. Recommend a qualified jeweller/assay service and appropriate instrument testing."
+    };
+    const selectedTaskPrompt = taskPrompts[visionTask] || "";
+    const question = [selectedTaskPrompt, value.trim()].filter(Boolean).join("\\n\\n");
     if ((!question && !selectedImage) || busy) return;
     if (question.length > 1200) return;
     if (!signedIn) {
@@ -136,6 +147,7 @@ export default function CentralAIWorkspace() {
     setSelectedImage(null);
     if (fileRef.current) fileRef.current.value = "";
     setVoiceError("");
+    setVisionTask("general");
     setBusy(true);
     setLastDepartment("");
 
@@ -212,6 +224,21 @@ export default function CentralAIWorkspace() {
           <a href="#admin">Open Master Admin / Account →</a>
         </div>
       )}
+
+      <div className="cai-vision-tools" aria-label="Camera intelligence tools">
+        <label>Camera task
+          <select value={visionTask} onChange={(event) => setVisionTask(event.target.value)} disabled={busy}>
+            <option value="general">General image question</option>
+            <option value="document">Scan document / OCR</option>
+            <option value="agreement">Prepare agreement draft</option>
+            <option value="product">Product photo → specifications</option>
+            <option value="barcode">Barcode / QR code</option>
+            <option value="equipment">Equipment identification</option>
+            <option value="gold">Gold visual review (not purity test)</option>
+          </select>
+        </label>
+        <span>Choose a task, attach a photo, then send.</span>
+      </div>
 
       <div className="cai-chat-window" ref={listRef} aria-live="polite">
         {messages.length === 0 && (
