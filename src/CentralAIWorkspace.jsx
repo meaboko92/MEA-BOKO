@@ -152,10 +152,57 @@ export default function CentralAIWorkspace() {
     });
 
     try {
-      const { data, error } = await supabase.functions.invoke("mea-boko-super-ai", {
-        body: { messages: requestMessages, language },
-      });
-      if (error) throw error;
+      let data = null;
+      let gatewayIssue = null;
+
+      // Route ordinary Super App text requests through the deployed Central AI gateway.
+      // Keep image analysis and the separate Coffee specialist on the existing Supabase function.
+      if (department === "general" && !visibleUserMessage.imageUrl) {
+        try {
+          const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+          if (sessionError) throw sessionError;
+          const accessToken = sessionData?.session?.access_token;
+          if (!accessToken) throw new Error("Your secure session expired. Please sign in again.");
+
+          const response = await fetch("https://mea-boko-marketplace-ai-proxy.meabokocom.workers.dev", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${accessToken}`,
+            },
+            body: JSON.stringify({ agent: "general", message: question }),
+          });
+          const gatewayData = await response.json().catch(() => ({}));
+          if (!response.ok) {
+            throw new Error(gatewayData?.error || `Central AI gateway request failed (${response.status}).`);
+          }
+          const gatewayReply = gatewayData?.reply || gatewayData?.response || gatewayData?.result?.response;
+          if (typeof gatewayReply !== "string" || !gatewayReply.trim()) {
+            throw new Error("The Central AI gateway returned no readable reply.");
+          }
+          data = {
+            reply: gatewayReply,
+            department: gatewayData?.department || "MEA BOKO CENTRAL AI GATEWAY",
+          };
+        } catch (error) {
+          gatewayIssue = error;
+        }
+      }
+
+      // Preserve the existing Supabase AI route as a fallback and for image/Coffee requests.
+      if (!data) {
+        const { data: fallbackData, error } = await supabase.functions.invoke("mea-boko-super-ai", {
+          body: { messages: requestMessages, language },
+        });
+        if (error) {
+          const fallbackMessage = typeof error?.message === "string" ? error.message : "Existing AI service unavailable.";
+          throw new Error(gatewayIssue
+            ? `Central Gateway unavailable; existing AI fallback also failed: ${fallbackMessage}`
+            : fallbackMessage);
+        }
+        data = fallbackData;
+      }
+
       const answer = typeof data?.reply === "string" ? data.reply : "";
       if (!answer) throw new Error(data?.error || "The Central AI returned an empty response.");
       setLastDepartment(data?.department || "MEA BOKO SUPER AI");
