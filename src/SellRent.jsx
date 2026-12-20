@@ -42,6 +42,10 @@ export default function SellRent({ onBack, initialCategory = "All" }) {
   const [listings, setListings] = useState(hasSupabaseConfig ? [] : samples);
   const [verifiedProviderIds, setVerifiedProviderIds] = useState([]);
   const [session, setSession] = useState(null);
+  const isMarketplaceAdmin = session?.user?.app_metadata?.role === "admin";
+  const [showAdminStudio, setShowAdminStudio] = useState(false);
+  const [pageContent, setPageContent] = useState({ kicker: "ETHIOPIA'S CONNECTED MARKETPLACE", title: "Find it. Own it.", accent: "Rent it.", description: "Discover property, vehicles, machinery and business assets across Ethiopia.", bannerImage: "" });
+  const [adminSaveState, setAdminSaveState] = useState("");
   const [category, setCategory] = useState(initialCategory);
   const [mode, setMode] = useState("All");
   const [query, setQuery] = useState("");
@@ -95,6 +99,35 @@ export default function SellRent({ onBack, initialCategory = "All" }) {
   }, []);
 
   useEffect(() => { if (supabase) loadListings(); }, [session?.user?.id]);
+
+  useEffect(() => {
+    if (!supabase || !isMarketplaceAdmin) return;
+    let active = true;
+    supabase.from("platform_control_settings").select("setting_value").eq("setting_key", "sell_rent_page_content").maybeSingle()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) setAdminSaveState("Could not load page settings: " + error.message);
+        else if (data?.setting_value) setPageContent(current => ({ ...current, ...data.setting_value }));
+      });
+    return () => { active = false; };
+  }, [isMarketplaceAdmin]);
+
+  async function saveMarketplaceContent(event) {
+    event.preventDefault();
+    if (!supabase || !isMarketplaceAdmin || !session?.user?.id) return;
+    setAdminSaveState("Saving…");
+    const { error } = await supabase.from("platform_control_settings").upsert({
+      setting_key: "sell_rent_page_content",
+      setting_label: "Sell & Rent page content",
+      category: "marketplace",
+      is_enabled: true,
+      setting_value: pageContent,
+      description: "Editable hero content for the MEA BOKO Sell & Rent marketplace.",
+      updated_by: session.user.id,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "setting_key" });
+    setAdminSaveState(error ? "Save failed: " + error.message : "Saved. Your marketplace page content is now updated.");
+  }
 
   useEffect(() => { if (!supabase) return; let active = true; supabase.from("provider_verified_accounts").select("user_id").then(({data,error}) => { if (active && !error) setVerifiedProviderIds((data || []).map(row => row.user_id)); }); return () => { active = false; }; }, []);
 
@@ -246,8 +279,9 @@ export default function SellRent({ onBack, initialCategory = "All" }) {
   }
 
   return <div className="sr-app">
-    <header className="sr-top"><button className="sr-back" onClick={onBack}>← MEA BOKO</button><div className="sr-logo">MEA BOKO <span>{initialCategory === "Heavy machinery" ? "CONSTRUCTION EQUIPMENT" : "SELL & RENT"}</span></div><div className="sr-account">{session ? <><span>{session.user.email}</span><button onClick={() => supabase.auth.signOut()}>Sign out</button></> : <button onClick={() => setShowAuth(true)}>Sign in</button>}<button className="sr-post" onClick={() => setShowForm(true)}>＋ Post listing</button>{session && <button className="sr-tool" onClick={() => { setShowProviderDashboard(v => !v); setShowMine(false); }}>{showProviderDashboard ? "Close provider dashboard" : "Provider dashboard"}</button>}</div></header>
-    <section className="sr-hero"><div className="sr-kicker">{initialCategory === "Heavy machinery" ? "CONSTRUCTION EQUIPMENT · ETHIOPIA" : "ETHIOPIA'S CONNECTED MARKETPLACE"}</div><h1>{initialCategory === "Heavy machinery" ? <>Find equipment.<br/><em>Trade with confidence.</em></> : <>Find it. Own it.<br/><em>Rent it.</em></>}</h1><p>{initialCategory === "Heavy machinery" ? "Explore construction equipment listings and request managed rental-service quotations from verified providers." : "Discover property, vehicles, machinery and business assets across Ethiopia."}</p><div className="sr-search"><span>⌕</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search products, property or city..." aria-label="Search listings"/></div><div className="sr-hero-actions"><button onClick={() => {setMode("Sale"); document.getElementById("sr-listings")?.scrollIntoView({behavior:"smooth"});}}>Buy & sell</button><button onClick={() => {setMode("Rent"); document.getElementById("sr-listings")?.scrollIntoView({behavior:"smooth"});}}>Find rentals</button><button onClick={() => {setMode("Lease"); document.getElementById("sr-listings")?.scrollIntoView({behavior:"smooth"});}}>Lease equipment</button></div></section>
+    <header className="sr-top"><button className="sr-back" onClick={onBack}>← MEA BOKO</button><div className="sr-logo">MEA BOKO <span>{initialCategory === "Heavy machinery" ? "CONSTRUCTION EQUIPMENT" : "SELL & RENT"}</span></div><div className="sr-account">{isMarketplaceAdmin && <button className="sr-tool" onClick={() => setShowAdminStudio(value => !value)}>{showAdminStudio ? "Close Admin Studio" : "Admin Studio"}</button>}{session ? <><span>{session.user.email}</span><button onClick={() => supabase.auth.signOut()}>Sign out</button></> : <button onClick={() => setShowAuth(true)}>Sign in</button>}<button className="sr-post" onClick={() => setShowForm(true)}>＋ Post listing</button>{session && <button className="sr-tool" onClick={() => { setShowProviderDashboard(v => !v); setShowMine(false); }}>{showProviderDashboard ? "Close provider dashboard" : "Provider dashboard"}</button>}</div></header>
+    <section className={"sr-hero" + (pageContent.bannerImage ? " sr-hero-custom" : "")} style={pageContent.bannerImage ? { backgroundImage: `linear-gradient(120deg,rgba(9,45,70,.94),rgba(20,83,106,.86)),url("${pageContent.bannerImage}")` } : {}}><div className="sr-kicker">{initialCategory === "Heavy machinery" ? "CONSTRUCTION EQUIPMENT · ETHIOPIA" : pageContent.kicker}</div><h1>{initialCategory === "Heavy machinery" ? <>Find equipment.<br/><em>Trade with confidence.</em></> : <>{pageContent.title}<br/><em>{pageContent.accent}</em></>}</h1><p>{initialCategory === "Heavy machinery" ? "Explore construction equipment listings and request managed rental-service quotations from verified providers." : pageContent.description}</p><div className="sr-search"><span>⌕</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search products, property or city..." aria-label="Search listings"/></div><div className="sr-hero-actions"><button onClick={() => {setMode("Sale"); document.getElementById("sr-listings")?.scrollIntoView({behavior:"smooth"});}}>Buy & sell</button><button onClick={() => {setMode("Rent"); document.getElementById("sr-listings")?.scrollIntoView({behavior:"smooth"});}}>Find rentals</button><button onClick={() => {setMode("Lease"); document.getElementById("sr-listings")?.scrollIntoView({behavior:"smooth"});}}>Lease equipment</button></div></section>
+    {showAdminStudio && isMarketplaceAdmin && <section className="sr-admin-studio" aria-label="Sell and Rent Admin Studio"><div className="sr-admin-head"><div><small>AUTHORIZED ADMINISTRATORS</small><h2>Marketplace Page Editor</h2><p>Edit the Sell & Rent landing page. Changes are saved in the existing Supabase control-settings table.</p></div><span>Admin mode</span></div><form onSubmit={saveMarketplaceContent}><label>Hero kicker<input maxLength="100" value={pageContent.kicker} onChange={e=>setPageContent({...pageContent,kicker:e.target.value})}/></label><label>Main heading<input maxLength="90" value={pageContent.title} onChange={e=>setPageContent({...pageContent,title:e.target.value})}/></label><label>Accent heading<input maxLength="90" value={pageContent.accent} onChange={e=>setPageContent({...pageContent,accent:e.target.value})}/></label><label>Page description<textarea rows="3" maxLength="400" value={pageContent.description} onChange={e=>setPageContent({...pageContent,description:e.target.value})}/></label><label>Optional banner image URL<input type="url" value={pageContent.bannerImage} onChange={e=>setPageContent({...pageContent,bannerImage:e.target.value})} placeholder="https://…"/></label><div className="sr-admin-preview"><b>Live preview</b><h3>{pageContent.title} <em>{pageContent.accent}</em></h3><p>{pageContent.description}</p></div><button className="sr-submit" type="submit">Save page changes</button>{adminSaveState && <p className="sr-form-note" role="status">{adminSaveState}</p>}</form></section>}
     {initialCategory === "Heavy machinery" && <EquipmentShowcase onBrowseMarketplace={card => { setCategory(card.category); setMode(card.mode || "All"); setQuery(card.query || ""); setRegionFilter("All"); setShowMine(false); document.getElementById("sr-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />}
     {initialCategory === "Heavy machinery" && <ProviderDirectory listings={listings} verifiedProviderIds={verifiedProviderIds} onContact={askAbout} onBrowse={() => { setCategory("Services"); setMode("All"); document.getElementById("sr-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} onRegister={() => { setForm({ ...emptyForm, category: "Services", offer_type: "Sale", service_type: "Workshop / maintenance" }); setShowForm(true); }} />}
     <ProviderVerificationPanel session={session} />
