@@ -24,3 +24,21 @@
 .market-central-ai .market-hub-actions{margin:0;justify-content:flex-end}
 .market-central-ai .market-hub-actions a{white-space:nowrap}
 @media(max-width:700px){.market-central-ai .market-hub-actions{justify-content:flex-start}.market-central-ai .market-hub-actions a{white-space:normal}}
+
+.marketplace-ai-chat{margin:26px 0 30px;padding:22px;border:1px solid #d9e2e9;border-radius:14px;background:#fff;box-shadow:0 8px 26px rgba(7,26,59,.05)}
+.marketplace-ai-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.marketplace-ai-heading h2{font-size:23px;margin:5px 0 7px;color:#0b2b49}
+.marketplace-ai-heading p:not(.market-hub-kicker){font-size:12px;line-height:1.6;color:#647987;margin:0}
+.marketplace-ai-status{border:1px solid #e5d7b5;border-radius:20px;padding:7px 10px;color:#85672b;background:#fffaf0;font-size:10px;font-weight:800;white-space:nowrap}
+.marketplace-ai-transcript{display:flex;flex-direction:column;gap:10px;min-height:90px;max-height:360px;overflow:auto;margin:18px 0 12px;padding:12px;border-radius:10px;background:#f4f6f8}
+.marketplace-ai-empty,.marketplace-ai-loading{font-size:12px;color:#71828d;margin:auto 0}
+.marketplace-ai-message{max-width:88%;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #e0e7ed}
+.marketplace-ai-message.user{align-self:flex-end;background:#092d46;color:#fff;border-color:#092d46}
+.marketplace-ai-message strong{font-size:10px;color:#c49a42}
+.marketplace-ai-message p{font-size:12px;line-height:1.6;white-space:pre-wrap;margin:5px 0 0}
+.marketplace-ai-form{display:flex;gap:9px}
+.marketplace-ai-form input{flex:1;min-width:0;border:1px solid #d7e0e7;border-radius:8px;padding:12px;font-size:13px}
+.marketplace-ai-form button{border:0;border-radius:8px;background:#092d46;color:#e5bd59;padding:0 18px;font-size:11px;font-weight:900;cursor:pointer}
+.marketplace-ai-form button:disabled{opacity:.55;cursor:not-allowed}
+.marketplace-ai-login-hint{font-size:10px;color:#8a6c32;margin:9px 0 0}
+@media(max-width:600px){.marketplace-ai-chat{padding:14px}.marketplace-ai-heading{flex-direction:column}.marketplace-ai-form{flex-direction:column}.marketplace-ai-form button{padding:12px}.marketplace-ai-message{max-width:100%}}
