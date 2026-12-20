@@ -17,6 +17,12 @@ export default function CentralAIWorkspace() {
   const [signedIn, setSignedIn] = useState(false);
   const [connection, setConnection] = useState("Checking secure session…");
   const [lastDepartment, setLastDepartment] = useState("");
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [listening, setListening] = useState(false);
+  const [voiceError, setVoiceError] = useState("");
+  const [speakReplies, setSpeakReplies] = useState(false);
+  const fileRef = useRef(null);
+  const recognitionRef = useRef(null);
   const listRef = useRef(null);
 
   useEffect(() => {
@@ -48,28 +54,102 @@ export default function CentralAIWorkspace() {
     setLastDepartment("");
   }
 
+  function startVoiceSearch() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setVoiceError("Voice input is not supported in this browser. Try Chrome or use typing.");
+      return;
+    }
+    if (listening) {
+      recognitionRef.current?.stop();
+      setListening(false);
+      return;
+    }
+    setVoiceError("");
+    const recognition = new SpeechRecognition();
+    recognition.lang = language === "am" ? "am-ET" : language === "om" ? "om-ET" : "en-US";
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.onresult = (event) => {
+      const transcript = Array.from(event.results).map((result) => result[0]?.transcript || "").join(" ");
+      setDraft(transcript);
+    };
+    recognition.onerror = (event) => {
+      setVoiceError(event.error === "not-allowed" ? "Microphone permission was denied. Allow microphone access in your browser." : "Voice input stopped. Please try again.");
+      setListening(false);
+    };
+    recognition.onend = () => setListening(false);
+    recognitionRef.current = recognition;
+    try {
+      recognition.start();
+      setListening(true);
+    } catch {
+      setVoiceError("Could not start the microphone. Please try again.");
+    }
+  }
+
+  function speakText(text) {
+    if (!("speechSynthesis" in window)) {
+      setVoiceError("Voice playback is not supported in this browser.");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = language === "am" ? "am-ET" : language === "om" ? "om-ET" : "en-US";
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function readImage(file) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setVoiceError("Please choose an image file.");
+      return;
+    }
+    if (file.size > 4 * 1024 * 1024) {
+      setVoiceError("Please choose an image smaller than 4 MB.");
+      return;
+    }
+    setSelectedImage(file);
+    setVoiceError("");
+  }
+
   async function sendMessage(value = draft) {
     const question = value.trim();
-    if (!question || busy) return;
+    if ((!question && !selectedImage) || busy) return;
     if (question.length > 1200) return;
     if (!signedIn) {
       setMessages((items) => [...items, { role: "assistant", content: "Please sign in with your existing MEA BOKO account, then return here to use the secure Central AI." }]);
       return;
     }
 
-    const visibleUserMessage = { role: "user", content: question };
+    const imageDataUrl = selectedImage ? await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error("Could not read the selected image."));
+      reader.readAsDataURL(selectedImage);
+    }).catch((error) => { setVoiceError(error.message); return null; }) : null;
+    if (selectedImage && !imageDataUrl) return;
+    const visibleUserMessage = { role: "user", content: question || "Please examine this image.", imageUrl: imageDataUrl };
     const nextMessages = [...messages, visibleUserMessage].slice(-12);
     setMessages(nextMessages);
     setDraft("");
+    setSelectedImage(null);
+    if (fileRef.current) fileRef.current.value = "";
+    setVoiceError("");
     setBusy(true);
     setLastDepartment("");
 
-    const requestMessages = nextMessages.map((item, index) => ({
-      role: item.role,
-      content: department === "coffee" && index === nextMessages.length - 1
+    const requestMessages = nextMessages.map((item, index) => {
+      const text = department === "coffee" && index === nextMessages.length - 1
         ? "Coffee Ethiopia specialist department request: " + item.content
-        : item.content,
-    }));
+        : item.content;
+      return {
+        role: item.role,
+        content: item.imageUrl
+          ? [{ type: "input_text", text }, { type: "input_image", image_url: item.imageUrl, detail: "auto" }]
+          : text,
+      };
+    });
 
     try {
       const { data, error } = await supabase.functions.invoke("mea-boko-super-ai", {
@@ -84,6 +164,7 @@ export default function CentralAIWorkspace() {
         content: answer,
         department: data?.department || "MEA BOKO SUPER AI",
       }]);
+      if (speakReplies) speakText(answer);
     } catch (error) {
       const message = typeof error?.message === "string" ? error.message : "Central AI is temporarily unavailable.";
       setMessages((items) => [...items, { role: "assistant", content: message }]);
@@ -147,7 +228,9 @@ export default function CentralAIWorkspace() {
         {messages.map((item, index) => (
           <div className={"cai-message " + (item.role === "user" ? "from-user" : "from-ai")} key={index}>
             <span className="cai-message-label">{item.role === "user" ? "YOU" : item.department || (department === "coffee" ? "COFFEE SPECIALIST" : "MEA BOKO SUPER AI")}</span>
+            {item.imageUrl && <img className="cai-message-image" src={item.imageUrl} alt="Image attached to AI question" />}
             <p>{item.content}</p>
+            {item.role === "assistant" && <button type="button" className="cai-speak-message" onClick={() => speakText(item.content)} aria-label="Read this answer aloud">🔊 Listen</button>}
           </div>
         ))}
         {busy && <div className="cai-message from-ai"><span className="cai-message-label">CENTRAL AI</span><p className="cai-thinking">Working on your request…</p></div>}
@@ -161,12 +244,26 @@ export default function CentralAIWorkspace() {
         </div>
       )}
 
+      {selectedImage && <div className="cai-image-attachment">
+        <img src={URL.createObjectURL(selectedImage)} alt="Selected image preview" />
+        <span>{selectedImage.name}</span>
+        <button type="button" onClick={() => { setSelectedImage(null); if (fileRef.current) fileRef.current.value = ""; }}>Remove</button>
+      </div>}
       <form className="cai-composer" onSubmit={(event) => { event.preventDefault(); sendMessage(); }}>
         <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={1200}
           placeholder={department === "coffee" ? "Ask Coffee Ethiopia AI…" : "Ask MEA BOKO SUPER AI…"}
           aria-label="Message MEA BOKO Central AI" />
-        <button type="submit" disabled={!signedIn || busy || !draft.trim()}>{busy ? "Sending…" : "Send"}</button>
+        <input ref={fileRef} className="cai-file-input" type="file" accept="image/*" capture="environment"
+          aria-label="Take a photo or choose an image" onChange={(event) => readImage(event.target.files?.[0])} />
+        <button type="button" className="cai-tool-button" onClick={() => fileRef.current?.click()} disabled={!signedIn || busy} aria-label="Camera or attach image">📷</button>
+        <button type="button" className={"cai-tool-button " + (listening ? "is-listening" : "")} onClick={startVoiceSearch} disabled={!signedIn || busy} aria-label="Voice search">{listening ? "■" : "🎙"}</button>
+        <button type="submit" disabled={!signedIn || busy || (!draft.trim() && !selectedImage)}>{busy ? "Sending…" : "Send"}</button>
       </form>
+      <div className="cai-voice-settings">
+        <label><input type="checkbox" checked={speakReplies} onChange={(event) => setSpeakReplies(event.target.checked)} /> Read AI replies aloud</label>
+        {listening && <span>Listening… speak now</span>}
+        {voiceError && <span role="status">{voiceError}</span>}
+      </div>
       <div className="cai-footnote">
         <span>Secure server-side AI · No API keys in the browser</span>
         <a href="https://meaboko92.github.io/COFDEE-MARKET-ETHIOPIA-/" target="_blank" rel="noreferrer">Open separate Coffee app ↗</a>
