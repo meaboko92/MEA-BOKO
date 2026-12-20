@@ -16,3 +16,29 @@
 .market-embedded-app{margin:22px 0 28px;background:#fff;border:1px solid #dce5eb;border-radius:14px;padding:16px;box-shadow:0 8px 28px rgba(7,26,59,.08)}
 .market-embedded-app-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.market-embedded-app-head h2{margin:2px 0 0;color:#0b2b49;font-size:20px}.market-embedded-app-actions{display:flex;gap:8px;align-items:center}.market-embedded-app-actions a,.market-embedded-app-actions button,.market-embed-launch{border:1px solid #d7e0e7;border-radius:7px;padding:9px 11px;font-size:10px;font-weight:800;text-decoration:none;background:#092d46;color:#fff;cursor:pointer}.market-embedded-app-actions a{background:#e5bd59;color:#071a3b;border-color:#e5bd59}.market-embedded-help{font-size:11px;line-height:1.5;color:#71828d}.market-embedded-frame{display:block;width:100%;height:min(78vh,850px);min-height:560px;border:1px solid #dce5eb;border-radius:9px;background:#f4f6f8}.market-app-card-actions .market-embed-launch{margin-top:0;background:#092d46;color:#e5bd59;border:0}
 @media(max-width:600px){.market-embedded-app{padding:11px}.market-embedded-frame{height:72vh;min-height:480px}.market-embedded-app-head{align-items:flex-start;flex-direction:column}}
+
+.market-central-ai{align-items:center;padding:22px 24px;border:1px solid #d9e2e9;border-radius:14px;background:linear-gradient(120deg,#fff,#f3f6f8);margin:24px 0 28px}
+.market-central-ai>div:first-child{max-width:620px}
+.market-central-ai h2{margin:5px 0 8px}
+.market-central-ai p:not(.market-hub-kicker){font-size:12px;line-height:1.65;color:#647987;margin:0}
+.market-central-ai .market-hub-actions{margin:0;justify-content:flex-end}
+.market-central-ai .market-hub-actions a{white-space:nowrap}
+@media(max-width:700px){.market-central-ai .market-hub-actions{justify-content:flex-start}.market-central-ai .market-hub-actions a{white-space:normal}}
+
+.marketplace-ai-chat{margin:26px 0 30px;padding:22px;border:1px solid #d9e2e9;border-radius:14px;background:#fff;box-shadow:0 8px 26px rgba(7,26,59,.05)}
+.marketplace-ai-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.marketplace-ai-heading h2{font-size:23px;margin:5px 0 7px;color:#0b2b49}
+.marketplace-ai-heading p:not(.market-hub-kicker){font-size:12px;line-height:1.6;color:#647987;margin:0}
+.marketplace-ai-status{border:1px solid #e5d7b5;border-radius:20px;padding:7px 10px;color:#85672b;background:#fffaf0;font-size:10px;font-weight:800;white-space:nowrap}
+.marketplace-ai-transcript{display:flex;flex-direction:column;gap:10px;min-height:90px;max-height:360px;overflow:auto;margin:18px 0 12px;padding:12px;border-radius:10px;background:#f4f6f8}
+.marketplace-ai-empty,.marketplace-ai-loading{font-size:12px;color:#71828d;margin:auto 0}
+.marketplace-ai-message{max-width:88%;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #e0e7ed}
+.marketplace-ai-message.user{align-self:flex-end;background:#092d46;color:#fff;border-color:#092d46}
+.marketplace-ai-message strong{font-size:10px;color:#c49a42}
+.marketplace-ai-message p{font-size:12px;line-height:1.6;white-space:pre-wrap;margin:5px 0 0}
+.marketplace-ai-form{display:flex;gap:9px}
+.marketplace-ai-form input{flex:1;min-width:0;border:1px solid #d7e0e7;border-radius:8px;padding:12px;font-size:13px}
+.marketplace-ai-form button{border:0;border-radius:8px;background:#092d46;color:#e5bd59;padding:0 18px;font-size:11px;font-weight:900;cursor:pointer}
+.marketplace-ai-form button:disabled{opacity:.55;cursor:not-allowed}
+.marketplace-ai-login-hint{font-size:10px;color:#8a6c32;margin:9px 0 0}
+@media(max-width:600px){.marketplace-ai-chat{padding:14px}.marketplace-ai-heading{flex-direction:column}.marketplace-ai-form{flex-direction:column}.marketplace-ai-form button{padding:12px}.marketplace-ai-message{max-width:100%}}

@@ -24,6 +24,9 @@ export default function MarketplaceHub({ onBack }) {
   const [busy, setBusy] = useState(false);
   const [embeddedApp, setEmbeddedApp] = useState(null);
   const [notice, setNotice] = useState("Directory links are shared across devices. Only trusted MEA BOKO administrators can change the central directory.");
+  const [aiInput, setAiInput] = useState("");
+  const [aiMessages, setAiMessages] = useState([]);
+  const [aiBusy, setAiBusy] = useState(false);
   const [form, setForm] = useState({ name: "", url: "", category: "Business service", description: "" });
   const isAdmin = session?.user?.app_metadata?.role === "admin";
 
@@ -82,6 +85,39 @@ export default function MarketplaceHub({ onBack }) {
   const visible = allApps.filter(app => (category === "All" || app.category === category) &&
     (app.name + " " + app.category + " " + app.description).toLowerCase().includes(query.trim().toLowerCase()));
 
+  async function sendMarketplaceAI(event) {
+    event.preventDefault();
+    const message = aiInput.trim();
+    if (!message || aiBusy) return;
+    setAiBusy(true);
+    try {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      const accessToken = sessionData.session?.access_token;
+      if (!accessToken) {
+        setNotice("Sign in to your MEA BOKO account before using Marketplace AI.");
+        setShowLogin(true);
+        return;
+      }
+      setAiInput("");
+      setAiMessages(items => [...items, { role: "user", content: message }]);
+      const response = await fetch("https://mea-boko-marketplace-ai-proxy.meabokocom.workers.dev/v1/dispatch", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: "Bearer " + accessToken },
+        body: JSON.stringify({ agent: "marketplace", message })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || result.message || "Marketplace AI request failed (" + response.status + ").");
+      const reply = result.reply || result.output || result.message || result.response || "The AI service returned no readable reply.";
+      setAiMessages(items => [...items, { role: "assistant", content: String(reply) }]);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : "Please try again.";
+      setAiMessages(items => [...items, { role: "assistant", content: "Marketplace AI is not available right now: " + detail }]);
+    } finally {
+      setAiBusy(false);
+    }
+  }
+
   async function signIn(event) {
     event.preventDefault();
     setBusy(true);
@@ -138,6 +174,35 @@ export default function MarketplaceHub({ onBack }) {
         <h1>MEA BOKO <em>MARKETPLACE</em></h1>
         <p>One entry point for Ethiopia's local market, international trade, machinery and connected mini-apps.</p>
         <div className="market-hub-actions"><a href="#sell-rent">Open Local Buy / Sell / Rent</a><a href="#construction-equipment">Open Equipment Market</a></div>
+      </section>
+
+      <section className="market-hub-tools market-central-ai" aria-label="Central AI marketplace coordination">
+        <div>
+          <p className="market-hub-kicker">MEA BOKO SUPER CENTRAL AI</p>
+          <h2>Marketplace operations, coordinated</h2>
+          <p>Open the Central AI command hub for marketplace support, trade coordination and connected specialist departments. Existing listing, account and approval workflows remain in their own modules.</p>
+        </div>
+        <div className="market-hub-actions">
+          <a href="#central-ai">Open Central AI command hub ↗</a>
+          <a href="#sell-rent">Manage Buy / Sell / Rent ↗</a>
+          <a href="#construction-equipment">Open Equipment Market ↗</a>
+        </div>
+      </section>
+
+      <section className="marketplace-ai-chat" aria-label="Marketplace AI assistant">
+        <div className="marketplace-ai-heading">
+          <div><p className="market-hub-kicker">SECURE CENTRAL AI CONNECTION</p><h2>Ask MEA BOKO Marketplace AI</h2><p>Get help with marketplace navigation, trade enquiries and finding the right MEA BOKO department.</p></div>
+          <span className="marketplace-ai-status">Account sign-in required</span>
+        </div>
+        <div className="marketplace-ai-transcript" aria-live="polite">
+          {aiMessages.length === 0 ? <p className="marketplace-ai-empty">Example: “Which marketplace section should I use to list construction equipment?”</p> : aiMessages.map((item, index) => <div className={"marketplace-ai-message " + item.role} key={index}><strong>{item.role === "user" ? "You" : "MEA BOKO AI"}</strong><p>{item.content}</p></div>)}
+          {aiBusy && <p className="marketplace-ai-loading">Central AI is preparing a response…</p>}
+        </div>
+        <form className="marketplace-ai-form" onSubmit={sendMarketplaceAI}>
+          <input value={aiInput} onChange={event => setAiInput(event.target.value)} maxLength={8000} placeholder="Ask a marketplace question…" aria-label="Message Marketplace AI" disabled={aiBusy}/>
+          <button type="submit" disabled={aiBusy || !aiInput.trim()}>{aiBusy ? "Sending…" : "Ask AI"}</button>
+        </form>
+        {!session && <p className="marketplace-ai-login-hint">Sign in with your existing MEA BOKO account to use the assistant.</p>}
       </section>
 
       <GoogleMapsExplorer />
