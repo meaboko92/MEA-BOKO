@@ -32,3 +32,8 @@
 .sr-photo-gallery span{min-width:34px;padding:0;background:transparent;color:#fff;text-align:center;font-size:10px}
 .sr-photo-gallery button:focus-visible{outline:2px solid #d6ad54;outline-offset:2px}
 @media(prefers-reduced-motion:no-preference){.sr-photo-gallery button{transition:transform .18s ease,background .18s ease}.sr-photo-gallery button:hover{transform:scale(1.08);background:#fff}}
+
+/* Phase 3: category counts improve marketplace discovery and filter clarity. */
+.sr-cat-row button{display:inline-flex;align-items:center;gap:7px}
+.sr-cat-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:12px;background:#edf2f3;color:#607783;font-size:9px;font-weight:800}
+.sr-cat-row button.active .sr-cat-count{background:#ffffff26;color:#fff}
