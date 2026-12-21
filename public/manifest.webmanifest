@@ -1,19 +1,21 @@
 {
   "id": "./",
-  "name": "MEA BOKO Super App",
+  "name": "MEA BOKO SUPER APP",
   "short_name": "MEA BOKO",
-  "description": "MEA BOKO — one connected platform for business, services and communities.",
+  "description": "One connected platform for MEA BOKO business, services and communities.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#f5f7f6",
   "theme_color": "#092d46",
+  "categories": ["business", "shopping", "productivity"],
   "icons": [
     {
       "src": "./mea-boko-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
