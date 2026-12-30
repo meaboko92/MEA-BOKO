@@ -1,0 +1,59 @@
+name: MEA BOKO PR Preview (isolated Worker)
+
+on:
+  push:
+    branches:
+      - feat/integrations-centre-main-sync
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mea-boko-pr-preview
+  cancel-in-progress: true
+
+jobs:
+  deploy-preview:
+    if: github.repository == 'meaboko92/MEA-BOKO' && (github.ref == 'refs/heads/feat/integrations-centre-main-sync' || github.event.pull_request.head.ref == 'feat/integrations-centre-main-sync')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 77b4ec6534049dcddf5ed6aa82ea80e5
+    steps:
+      - name: Verify preview deployment credential
+        shell: bash
+        run: |
+          if [[ -z "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo "::error::Missing GitHub Actions secret CLOUDFLARE_API_TOKEN."
+            echo "The existing Cloudflare deployment workflow uses this same secret."
+            exit 1
+          fi
+
+      - name: Check out PR source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build PR application
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || '' }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY || secrets.VITE_SUPABASE_ANON_KEY || '' }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || '' }}
+
+      - name: Verify static build output
+        run: test -s dist/index.html
+
+      - name: Deploy to isolated preview Worker
+        run: npx --yes wrangler@latest deploy --config wrangler.jsonc --name mea-boko-preview --message "PR #65 isolated preview"
