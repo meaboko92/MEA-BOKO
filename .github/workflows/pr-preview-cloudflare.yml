@@ -56,4 +56,4 @@ jobs:
         run: test -s dist/index.html
 
       - name: Deploy to isolated preview Worker
-        run: npx --yes wrangler@latest deploy --config wrangler.jsonc --name mea-boko-preview --message "PR #65 isolated preview"
+        run: npx --yes wrangler@latest deploy --config wrangler.jsonc --name mea-boko-preview --message 'PR 65 isolated preview'
